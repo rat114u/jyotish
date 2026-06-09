@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jyotiṣa · Vedic Birth Chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Marcellus&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0a1f;
+  --ink2:#14102e;
+  --panel:rgba(28,22,58,0.72);
+  --panel-solid:#1b1638;
+  --gold:#d9b46a;
+  --gold-bright:#f0d292;
+  --gold-deep:#b08d3e;
+  --cream:#f3ead4;
+  --muted:#9b93b8;
+  --line:rgba(217,180,106,0.22);
+  --great:#7ad99a;
+  --good:#9fd3e8;
+  --weak:#e88a8a;
+  --neutral:#c9c2e0;
+  --shadow:0 18px 50px rgba(0,0,0,0.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Spectral',Georgia,serif;
+  color:var(--cream);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(94,68,160,0.35), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 20%, rgba(176,141,62,0.12), transparent 55%),
+    radial-gradient(ellipse 70% 60% at 10% 80%, rgba(60,40,120,0.3), transparent 60%),
+    linear-gradient(180deg,#0d0a1f 0%,#0a0817 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+/* starfield */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.5}
+.stars span{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--gold-bright);
+  box-shadow:0 0 4px var(--gold-bright);animation:tw 4s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:0.2}50%{opacity:0.9}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 22px 80px}
+
+/* ---- Header ---- */
+header{text-align:center;padding:64px 0 30px}
+.om{font-size:46px;color:var(--gold);text-shadow:0 0 26px rgba(217,180,106,0.55);line-height:1}
+h1{font-family:'Marcellus',serif;font-size:clamp(38px,7vw,68px);font-weight:400;
+  letter-spacing:.04em;margin:14px 0 6px;
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold-deep));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.subtitle{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px;color:var(--muted);letter-spacing:.06em}
+.rule{width:120px;height:1px;margin:22px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+/* ---- Form ---- */
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:34px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(8px);
+  position:relative;
+}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid rgba(217,180,106,0.1);border-radius:13px;pointer-events:none}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px 24px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--gold);opacity:.85}
+input,select{
+  font-family:'Spectral',serif;font-size:16px;color:var(--cream);
+  background:rgba(13,10,31,0.6);border:1px solid var(--line);border-radius:10px;
+  padding:11px 13px;outline:none;transition:.25s;
+}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,106,0.15)}
+input::placeholder{color:#6c6488}
+select option{background:#1b1638}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--muted);font-style:italic}
+.geo-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+button.calc{
+  margin-top:6px;width:100%;font-family:'Marcellus',serif;font-size:19px;letter-spacing:.12em;
+  text-transform:uppercase;color:#1a1330;cursor:pointer;border:none;border-radius:12px;
+  padding:16px;background:linear-gradient(180deg,var(--gold-bright),var(--gold-deep));
+  box-shadow:0 10px 26px rgba(176,141,62,0.4);transition:.25s;
+}
+button.calc:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(176,141,62,0.55)}
+button.calc:active{transform:translateY(0)}
+.btn-mini{font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:.05em;
+  background:rgba(217,180,106,0.12);color:var(--gold-bright);border:1px solid var(--line);
+  border-radius:10px;padding:11px 16px;cursor:pointer;white-space:nowrap;transition:.2s}
+.btn-mini:hover{background:rgba(217,180,106,0.22)}
+
+/* ---- Results ---- */
+#results{margin-top:46px;display:none}
+.section-title{font-family:'Marcellus',serif;font-size:27px;color:var(--gold-bright);
+  letter-spacing:.05em;margin:46px 0 8px;display:flex;align-items:center;gap:14px}
+.section-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.section-sub{color:var(--muted);font-style:italic;margin-bottom:22px;font-family:'Cormorant Garamond',serif;font-size:18px}
+
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-align:center}
+.stat .lbl{font-family:'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--gold);opacity:.8}
+.stat .val{font-family:'Marcellus',serif;font-size:24px;color:var(--cream);margin-top:5px}
+.stat .sub{font-size:13px;color:var(--muted);margin-top:3px}
+
+/* chart + table layout */
+.chart-layout{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:30px;align-items:start}
+@media(max-width:860px){.chart-layout{grid-template-columns:1fr}.row-3{grid-template-columns:1fr 1fr}}
+.chart-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.chart-style-toggle{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.chart-style-toggle button{font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:.05em;
+  background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;transition:.2s}
+.chart-style-toggle button.active{background:rgba(217,180,106,0.18);color:var(--gold-bright);border-color:var(--gold)}
+svg .chart-line{stroke:var(--gold);stroke-width:1.3;fill:none}
+svg .house-num{fill:var(--gold-deep);font-family:'Marcellus',serif;font-size:13px;opacity:.7}
+svg .planet-txt{font-family:'Spectral',serif;font-size:14px;font-weight:600;cursor:default}
+svg .asc-mark{fill:var(--gold-bright);font-family:'Marcellus',serif;font-size:13px}
+
+/* planet table */
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th{font-family:'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;
+  color:var(--gold);text-align:left;padding:10px 12px;border-bottom:1px solid var(--gold-deep);opacity:.9}
+td{padding:11px 12px;border-bottom:1px solid rgba(217,180,106,0.1)}
+tr:hover td{background:rgba(217,180,106,0.05)}
+.pl-glyph{font-size:18px;margin-right:7px}
+.pill{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:20px;font-family:'Cormorant Garamond',serif;letter-spacing:.04em}
+.pill.great{background:rgba(122,217,154,0.15);color:var(--great);border:1px solid rgba(122,217,154,0.4)}
+.pill.good{background:rgba(159,211,232,0.13);color:var(--good);border:1px solid rgba(159,211,232,0.35)}
+.pill.weak{background:rgba(232,138,138,0.13);color:var(--weak);border:1px solid rgba(232,138,138,0.35)}
+.pill.neutral{background:rgba(201,194,224,0.1);color:var(--neutral);border:1px solid rgba(201,194,224,0.25)}
+.retro{color:var(--weak);font-weight:600;font-size:13px}
+
+/* interpretation cards */
+.interp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.interp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;position:relative;overflow:hidden}
+.interp::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--accent,var(--gold))}
+.interp h3{font-family:'Marcellus',serif;font-size:20px;color:var(--cream);display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.interp .ig{font-size:23px;color:var(--accent,var(--gold))}
+.interp .placement{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--gold-bright);margin-bottom:10px}
+.interp p{font-size:15px;color:#d8d2ea;margin-bottom:8px}
+.interp .kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.interp .kw span{font-size:12px;color:var(--muted);background:rgba(13,10,31,0.5);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+
+/* dasha timeline */
+.dasha-wrap{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;overflow:hidden}
+.dasha-row{display:grid;grid-template-columns:130px 1fr;gap:0;align-items:stretch;border-bottom:1px solid rgba(217,180,106,0.08)}
+.dasha-row:last-child{border-bottom:none}
+.dasha-row.current{background:rgba(217,180,106,0.08)}
+.dasha-label{padding:16px 18px;display:flex;flex-direction:column;justify-content:center}
+.dasha-label .lord{font-family:'Marcellus',serif;font-size:19px;color:var(--cream)}
+.dasha-label .yrs{font-size:13px;color:var(--muted)}
+.dasha-detail{padding:16px 18px;border-left:1px solid var(--line)}
+.dasha-detail .dates{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--gold-bright);letter-spacing:.03em;margin-bottom:5px}
+.dasha-detail .theme{font-size:14px;color:#cfc8e4}
+.now-badge{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#1a1330;
+  background:var(--gold-bright);border-radius:5px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+
+.disclaimer{margin-top:50px;font-size:13.5px;color:var(--muted);font-style:italic;text-align:center;line-height:1.7;
+  border-top:1px solid var(--line);padding-top:24px}
+.err{color:var(--weak);font-size:14px;margin-top:10px;display:none}
+.foot{text-align:center;margin-top:30px;font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--muted)}
+
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.animate{animation:rise .6s ease both}
+
+/* ---- Five-Year Forecast ---- */
+.forecast-controls{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.fc-lbl{font-family:'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--gold);opacity:.85}
+.fc-btn{font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:.04em;background:transparent;
+  color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 16px;cursor:pointer;transition:.2s}
+.fc-btn:hover{color:var(--gold-bright)}
+.fc-btn.active{background:rgba(217,180,106,0.18);color:var(--gold-bright);border-color:var(--gold)}
+.forecast-list{display:flex;flex-direction:column;gap:14px}
+.fc-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 8px 24px rgba(0,0,0,0.3);transition:.25s}
+.fc-card.current{border-color:var(--gold);box-shadow:0 8px 30px rgba(217,180,106,0.2)}
+.fc-card.past{opacity:.78}
+.fc-card.past .fc-bar{filter:saturate(.5)}
+.fc-card.past:hover{opacity:1}
+.past-badge{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);background:rgba(155,147,184,0.14);border:1px solid rgba(155,147,184,0.3);
+  border-radius:5px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.fc-head{display:flex;align-items:center;gap:16px;padding:18px 22px;cursor:pointer;position:relative}
+.fc-head:hover{background:rgba(217,180,106,0.04)}
+.fc-bar{width:5px;align-self:stretch;border-radius:3px;min-height:38px}
+.fc-period{flex:1;min-width:0}
+.fc-lords{font-family:'Marcellus',serif;font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fc-sep{color:var(--muted);font-size:15px}
+.fc-dates{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--gold-bright);letter-spacing:.03em;margin-top:3px}
+.fc-verdict{display:flex;align-items:center;gap:14px}
+.fc-chevron{font-size:22px;color:var(--gold);transition:transform .3s;line-height:1}
+.fc-card.open .fc-chevron{transform:rotate(180deg)}
+.fc-detail{max-height:0;overflow:hidden;transition:max-height .45s ease;padding:0 22px}
+.fc-card.open .fc-detail{max-height:1600px;padding:4px 22px 22px}
+.fc-domains{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:6px 0 18px;
+  padding:16px;background:rgba(13,10,31,0.4);border-radius:10px;border:1px solid rgba(217,180,106,0.1)}
+.fc-domain{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.fc-dlabel{font-family:'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted)}
+.fc-stars{font-size:15px;letter-spacing:2px}
+.fc-stars .on{color:var(--gold-bright)}
+.fc-stars .off{color:rgba(155,147,184,0.3)}
+.fc-narr{font-size:15px;color:#d8d2ea;margin-bottom:14px;line-height:1.7}
+.fc-narr b{color:var(--gold-bright);font-weight:600}
+.fc-guide{font-size:14.5px;color:#cfc8e4;background:rgba(217,180,106,0.07);border-left:3px solid var(--gold);
+  padding:12px 16px;border-radius:0 8px 8px 0}
+.fc-guide-lbl{font-family:'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.1em;font-size:12px;
+  color:var(--gold);display:block;margin-bottom:4px}
+@media(max-width:560px){.fc-lords{font-size:16px}.fc-head{padding:14px}}
+
+/* ---- Remedies / Upāya ---- */
+.fc-remedy{margin-top:14px;padding:16px 18px;background:rgba(159,211,232,0.05);
+  border:1px solid rgba(159,211,232,0.18);border-radius:10px}
+.fc-remedy.harsh{background:rgba(122,217,154,0.06);border-color:rgba(122,217,154,0.2)}
+.fc-remedy-lbl{font-family:'Cormorant Garamond',serif;letter-spacing:.06em;font-size:14px;
+  text-transform:uppercase;display:block;color:var(--gold-bright)}
+.fc-remedy-intro{font-size:13.5px;color:var(--muted);font-style:italic;margin:6px 0 14px;line-height:1.6}
+.fc-remedy-planet{padding:12px 0;border-top:1px solid rgba(217,180,106,0.1)}
+.fc-remedy-planet:first-of-type{border-top:none;padding-top:0}
+.fc-remedy-phead{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-family:'Marcellus',serif;font-size:16px}
+.fc-remedy-role{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:var(--muted);letter-spacing:.03em}
+.fc-remedy-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;font-size:13.5px;color:#cfc8e4}
+.fc-remedy-grid b{color:var(--gold-bright);font-weight:600;margin-right:5px}
+.fc-remedy-full{grid-column:1/-1}
+@media(max-width:560px){.fc-remedy-grid{grid-template-columns:1fr}.fc-remedy-phead{flex-wrap:wrap}}
+
+.upaya-intro{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;
+  font-size:15px;color:#d8d2ea;line-height:1.75;margin-bottom:18px}
+.navamsa-note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+  border-radius:0 12px 12px 0;padding:20px 24px;font-size:15px;color:#d8d2ea;line-height:1.75;margin-top:4px}
+.navamsa-note b{color:var(--gold-bright)}
+.upaya-intro b{color:var(--gold-bright)}
+.upaya-finding{font-size:15.5px;color:#e3ddf0;line-height:1.7;margin-bottom:22px;padding-left:16px;
+  border-left:3px solid var(--gold)}
+.upaya-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.upaya-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;
+  position:relative;overflow:hidden}
+.upaya-card::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--accent,var(--gold))}
+.upaya-card h3{font-family:'Marcellus',serif;font-size:20px;color:var(--cream);display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.upaya-why{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--gold-bright);margin-bottom:14px}
+.upaya-rows{display:flex;flex-direction:column;gap:9px}
+.ur{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:14px;color:#d8d2ea;line-height:1.55}
+.urk{font-family:'Cormorant Garamond',serif;text-transform:uppercase;letter-spacing:.07em;font-size:12px;
+  color:var(--gold);opacity:.85;padding-top:1px}
+.upaya-caution{margin-top:24px;font-size:14px;color:var(--muted);font-style:italic;line-height:1.7;
+  background:rgba(232,138,138,0.05);border:1px solid rgba(232,138,138,0.18);border-radius:10px;padding:16px 20px}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="wrap">
+  <header>
+    <div class="om">ॐ</div>
+    <h1>Jyotiṣa</h1>
+    <div class="subtitle">The Science of Light · Vedic Birth-Chart Reader</div>
+    <div class="rule"></div>
+  </header>
+
+  <div class="card">
+    <div class="form-grid">
+      <div class="field full">
+        <label>Name (optional)</label>
+        <input id="name" type="text" placeholder="For whom is this chart cast?">
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <input id="dob" type="date" value="1990-01-01">
+      </div>
+      <div class="field">
+        <label>Time of Birth</label>
+        <input id="tob" type="time" value="12:00" step="60">
+        <span class="hint">Local clock time at place of birth.</span>
+      </div>
+      <div class="field">
+        <label>Time Zone (UTC offset)</label>
+        <select id="tz"></select>
+      </div>
+      <div class="field full">
+        <label>Place of Birth</label>
+        <div class="geo-row">
+          <input id="place" type="text" placeholder="e.g. Mumbai, India">
+          <button class="btn-mini" id="findBtn" type="button">Find coordinates</button>
+        </div>
+        <span class="hint" id="placeHint">Type a city and press “Find coordinates”, or enter latitude / longitude below manually.</span>
+      </div>
+      <div class="field">
+        <label>Latitude</label>
+        <input id="lat" type="number" step="0.0001" placeholder="e.g. 19.0760" value="28.6139">
+      </div>
+      <div class="field">
+        <label>Longitude</label>
+        <input id="lon" type="number" step="0.0001" placeholder="e.g. 72.8777" value="77.2090">
+        <span class="hint">East = positive, West = negative.</span>
+      </div>
+    </div>
+    <div class="err" id="err"></div>
+    <button class="calc" id="calcBtn" type="button">Cast the Chart ✦</button>
+  </div>
+
+  <div id="results"></div>
+
+  <div class="foot">✦ ✦ ✦</div>
+</div>
+
+<script>
+/* ============================================================================
+   JYOTISHA ENGINE  —  Sidereal (Vedic) birth-chart calculation
+   Pure JavaScript, no dependencies. Works in browser and Node.
+
+   Accuracy notes:
+   - Planetary longitudes use standard low-precision VSOP-style / Meeus
+     algorithms. Sun & Moon are quite accurate (arcmin level); the five
+     classical planets use mean+major-perturbation series accurate to a
+     fraction of a degree — more than enough for sign/house/nakshatra
+     placement, which is what Jyotisha interpretation needs.
+   - Ayanamsa: Lahiri (Chitrapaksha), the Indian government standard.
+   - Houses: Whole-sign (Rāśi) houses, the system taught in the source book.
+   ========================================================================== */
+
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+const norm360 = (x) => ((x % 360) + 360) % 360;
+const sinD = (x) => Math.sin(x * DEG);
+const cosD = (x) => Math.cos(x * DEG);
+const tanD = (x) => Math.tan(x * DEG);
+
+/* ---- Julian Day from UTC ---- */
+function julianDay(y, m, d, hour) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1))
+    + d + B - 1524.5 + hour / 24;
+}
+
+/* ---- Lahiri ayanamsa (degrees) ---- */
+function lahiriAyanamsa(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  // Lahiri: ~23.85°+ at J2000, precessing ~50.29"/yr. Polynomial fit.
+  // Reference value 23°51'... at 2000-01-01. Using established approximation.
+  let ayan = 23.85 + 0.013972 * ((jd - 2451545.0) / 365.25);
+  // refined precession term
+  const p = 50.2719 / 3600; // deg per year
+  ayan = 23.852 + p * ((jd - 2451545.0) / 365.25);
+  return ayan;
+}
+
+/* ---- Obliquity of the ecliptic ---- */
+function obliquity(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  return 23.439291 - 0.0130042 * T - 1.64e-7 * T * T + 5.04e-7 * T * T * T;
+}
+
+/* ---- Sun (Meeus, geometric apparent longitude) ---- */
+function sunLongitude(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+  const M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sinD(M)
+    + (0.019993 - 0.000101 * T) * sinD(2 * M)
+    + 0.000289 * sinD(3 * M);
+  return norm360(L0 + C);
+}
+
+/* ---- Moon (Meeus abridged, accurate to ~10 arcmin) ---- */
+function moonLongitude(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + T * T * T / 538841;
+  const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T + T * T * T / 545868;
+  const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T;
+  const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T + T * T * T / 69699;
+  const F = 93.272095 + 483202.0175233 * T - 0.0036539 * T * T;
+  const terms = [
+    [6.288774, Mp], [1.274027, 2 * D - Mp], [0.658314, 2 * D],
+    [0.213618, 2 * Mp], [-0.185116, M], [-0.114332, 2 * F],
+    [0.058793, 2 * D - 2 * Mp], [0.057066, 2 * D - M - Mp],
+    [0.053322, 2 * D + Mp], [0.045758, 2 * D - M], [-0.040923, M - Mp],
+    [-0.034720, D], [-0.030383, M + Mp], [0.015327, 2 * D - 2 * F],
+    [-0.012528, Mp + 2 * F], [0.010980, Mp - 2 * F], [0.010675, 4 * D - Mp],
+    [0.010034, 3 * Mp], [0.008548, 4 * D - 2 * Mp]
+  ];
+  let lon = Lp;
+  for (const [a, ang] of terms) lon += a * sinD(ang);
+  return norm360(lon);
+}
+
+/* ---- Mean lunar node (Rahu), always retrograde ---- */
+function rahuLongitude(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  return norm360(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T);
+}
+
+/* ---- Classical planets: heliocentric Kepler + reduction to geocentric ----
+   Orbital elements (J2000, linear rates) from Standish/JPL "Keplerian Elements
+   for Approximate Positions of the Major Planets". The b/c/s/f correction terms
+   for Jupiter & Saturn extend accuracy across 3000 BC–3000 AD by modeling the
+   great Jupiter–Saturn mutual perturbation. With these, longitudes are good to
+   a few arcminutes for the giants and well under 0.1° for the inner planets. */
+const PLANET_ELEMENTS = {
+  Mercury: { a: 0.38709927, aT: 0.00000037, e: 0.20563593, eT: 0.00001906,
+    I: 7.00497902, IT: -0.00594749, L: 252.25032350, LT: 149472.67411175,
+    wbar: 77.45779628, wbarT: 0.16047689, O: 48.33076593, OT: -0.12534081 },
+  Venus: { a: 0.72333566, aT: 0.0000039, e: 0.00677672, eT: -0.00004107,
+    I: 3.39467605, IT: -0.0007889, L: 181.97909950, LT: 58517.81538729,
+    wbar: 131.60246718, wbarT: 0.00268329, O: 76.67984255, OT: -0.27769418 },
+  Mars: { a: 1.52371034, aT: 0.00001847, e: 0.09339410, eT: 0.00007882,
+    I: 1.84969142, IT: -0.00813131, L: -4.55343205, LT: 19140.30268499,
+    wbar: -23.94362959, wbarT: 0.44441088, O: 49.55953891, OT: -0.29257343 },
+  Jupiter: { a: 5.20288700, aT: -0.00011607, e: 0.04838624, eT: -0.00013253,
+    I: 1.30439695, IT: -0.00183714, L: 34.39644051, LT: 3034.74612775,
+    wbar: 14.72847983, wbarT: 0.21252668, O: 100.47390909, OT: 0.20469106,
+    b: -0.00012452, c: 0.06064060, s: -0.35635438, f: 38.35125000 },
+  Saturn: { a: 9.53667594, aT: -0.0012506, e: 0.05386179, eT: -0.00050991,
+    I: 2.48599187, IT: 0.00193609, L: 49.95424423, LT: 1222.49362201,
+    wbar: 92.59887831, wbarT: -0.41897216, O: 113.66242448, OT: -0.28867794,
+    b: 0.00025899, c: -0.13434469, s: 0.87320147, f: 38.35125000 },
+  Earth: { a: 1.00000261, aT: 0.00000562, e: 0.01671123, eT: -0.00004392,
+    I: -0.00001531, IT: -0.01294668, L: 100.46457166, LT: 35999.37244981,
+    wbar: 102.93768193, wbarT: 0.32327364, O: 0.0, OT: 0.0 }
+};
+
+function helioCoords(name, T) {
+  const el = PLANET_ELEMENTS[name];
+  const a = el.a + el.aT * T;
+  const e = el.e + el.eT * T;
+  const I = el.I + el.IT * T;
+  const L = el.L + el.LT * T;
+  const wbar = el.wbar + el.wbarT * T;
+  const O = el.O + el.OT * T;
+  const w = wbar - O;
+  let M = L - wbar;
+  // Standish perturbative correction to mean anomaly (Jupiter & Saturn)
+  if (el.b !== undefined) {
+    M += el.b * T * T + el.c * cosD(el.f * T) + el.s * sinD(el.f * T);
+  }
+  M = norm360(M);
+  if (M > 180) M -= 360;
+  // Kepler solve
+  let E = M + e * RAD * sinD(M);
+  for (let i = 0; i < 12; i++) {
+    const dE = (M - (E - e * RAD * Math.sin(E * DEG))) / (1 - e * Math.cos(E * DEG));
+    E += dE;
+    if (Math.abs(dE) < 1e-9) break;
+  }
+  const xp = a * (Math.cos(E * DEG) - e);
+  const yp = a * Math.sqrt(1 - e * e) * Math.sin(E * DEG);
+  // to ecliptic coords
+  const cosw = cosD(w), sinw = sinD(w);
+  const cosO = cosD(O), sinO = sinD(O);
+  const cosI = cosD(I), sinI = sinD(I);
+  const xecl = (cosw * cosO - sinw * sinO * cosI) * xp + (-sinw * cosO - cosw * sinO * cosI) * yp;
+  const yecl = (cosw * sinO + sinw * cosO * cosI) * xp + (-sinw * sinO + cosw * cosO * cosI) * yp;
+  const zecl = (sinw * sinI) * xp + (cosw * sinI) * yp;
+  return [xecl, yecl, zecl];
+}
+
+function planetGeoLongitude(name, jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  const [xs, ys, zs] = helioCoords('Earth', T);
+  // First pass: geometric geocentric vector
+  let [xe, ye, ze] = helioCoords(name, T);
+  let x = xe - xs, y = ye - ys, z = ze - zs;
+  // Light-time correction: planet seen where it was when light left it.
+  // dist (AU) / c gives light-time in days (c ≈ 173.1446 AU/day).
+  const dist = Math.sqrt(x * x + y * y + z * z);
+  const lightDays = dist / 173.1446327;
+  const Tc = (jd - lightDays - 2451545.0) / 36525.0;
+  [xe, ye, ze] = helioCoords(name, Tc);
+  x = xe - xs; y = ye - ys; z = ze - zs;
+  return norm360(Math.atan2(y, x) * RAD);
+}
+
+/* retrograde test: compare geo longitude slightly before/after */
+function isRetrograde(name, jd) {
+  const l1 = planetGeoLongitude(name, jd - 1);
+  const l2 = planetGeoLongitude(name, jd + 1);
+  let d = l2 - l1;
+  if (d > 180) d -= 360; if (d < -180) d += 360;
+  return d < 0;
+}
+
+/* ---- Ascendant (Lagna) ---- */
+function ascendantTropical(jd, latitude, longitude) {
+  // Greenwich Mean Sidereal Time
+  const T = (jd - 2451545.0) / 36525.0;
+  let gmst = 280.46061837 + 360.98564736629 * (jd - 2451545.0)
+    + 0.000387933 * T * T - T * T * T / 38710000;
+  gmst = norm360(gmst);
+  const lst = norm360(gmst + longitude); // local sidereal time in degrees
+  const eps = obliquity(jd);
+  const ramc = lst;
+  // Ascendant formula
+  let asc = Math.atan2(cosD(ramc),
+    -(sinD(ramc) * cosD(eps) + tanD(latitude) * sinD(eps)));
+  asc = norm360(asc * RAD);
+  return asc;
+}
+
+/* ---- Nakshatra (27 lunar mansions, each 13°20') ---- */
+const NAKSHATRAS = [
+  "Aśvinī", "Bharaṇī", "Kṛttikā", "Rohiṇī", "Mṛgaśira", "Ārdrā",
+  "Punarvasu", "Puṣya", "Āśleṣā", "Maghā", "Pūrva Phalgunī", "Uttara Phalgunī",
+  "Hasta", "Citrā", "Svātī", "Viśākhā", "Anurādhā", "Jyeṣṭhā",
+  "Mūla", "Pūrva Āṣāḍhā", "Uttara Āṣāḍhā", "Śravaṇa", "Dhaniṣṭhā", "Śatabhiṣā",
+  "Pūrva Bhādrapadā", "Uttara Bhādrapadā", "Revatī"
+];
+// Vimshottari dasha lords by nakshatra (repeating cycle of 9)
+const NAK_LORDS = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
+const DASHA_YEARS = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
+const DASHA_ORDER = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
+
+function nakshatraInfo(moonLon) {
+  const span = 360 / 27; // 13.3333
+  const idx = Math.floor(moonLon / span);
+  const pada = Math.floor((moonLon - idx * span) / (span / 4)) + 1;
+  const lordIdx = idx % 9;
+  const lord = NAK_LORDS[lordIdx];
+  const into = (moonLon - idx * span) / span; // fraction traversed
+  return { index: idx, name: NAKSHATRAS[idx], pada, lord, fractionTraversed: into };
+}
+
+/* ---- Vimshottari Dasha sequence ---- */
+const YEAR_MS = 365.2425 * 24 * 3600 * 1000;
+const TOTAL_DASHA = 120; // sum of all dasha years
+
+function vimshottariDasha(moonLon, birthDate) {
+  const nak = nakshatraInfo(moonLon);
+  const startLordIdx = DASHA_ORDER.indexOf(nak.lord);
+  const balanceFraction = 1 - nak.fractionTraversed; // remaining of first dasha
+  const periods = [];
+  let cursor = new Date(birthDate.getTime());
+  // Generate two full cycles (240 yrs) so any 5-yr window within a normal
+  // lifespan is fully covered, including periods that started before birth-cycle end.
+  for (let i = 0; i < 18; i++) {
+    const lord = DASHA_ORDER[(startLordIdx + i) % 9];
+    const fullYears = DASHA_YEARS[lord];
+    const years = (i === 0) ? fullYears * balanceFraction : fullYears;
+    const start = new Date(cursor.getTime());
+    const end = new Date(cursor.getTime() + years * YEAR_MS);
+    periods.push({ lord, start, end, years: +years.toFixed(2), fullYears });
+    cursor = end;
+  }
+  return periods;
+}
+
+/* Antardaśā (Bhukti) — sub-periods within a mahādaśā.
+   Each maha is split into 9 sub-periods, proportional to each planet's
+   dasha years, beginning with the maha lord itself. */
+function antardashas(mahaLord, mahaStart, mahaEnd) {
+  const mahaMs = mahaEnd.getTime() - mahaStart.getTime();
+  const startIdx = DASHA_ORDER.indexOf(mahaLord);
+  const subs = [];
+  let cursor = mahaStart.getTime();
+  for (let i = 0; i < 9; i++) {
+    const lord = DASHA_ORDER[(startIdx + i) % 9];
+    // proportion = subLord years / 120  (of the maha duration)
+    const frac = DASHA_YEARS[lord] / TOTAL_DASHA;
+    const dur = mahaMs * frac;
+    const start = new Date(cursor);
+    const end = new Date(cursor + dur);
+    subs.push({ maha: mahaLord, lord, start, end });
+    cursor += dur;
+  }
+  return subs;
+}
+
+/* Return every antardaśā that overlaps [from, to]. */
+function antardashasInWindow(dashaList, from, to) {
+  const out = [];
+  for (const maha of dashaList) {
+    if (maha.end < from || maha.start > to) continue;
+    const subs = antardashas(maha.lord, maha.start, maha.end);
+    for (const s of subs) {
+      if (s.end < from || s.start > to) continue;
+      out.push(s);
+    }
+  }
+  out.sort((a, b) => a.start - b.start);
+  return out;
+}
+
+/* ---- Full chart computation ---- */
+const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+  "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+const SIGNS_SANS = ["Meṣa", "Vṛṣabha", "Mithuna", "Karka", "Siṃha", "Kanyā",
+  "Tulā", "Vṛścika", "Dhanu", "Makara", "Kumbha", "Mīna"];
+
+function signOf(lon) { return Math.floor(norm360(lon) / 30); }
+function degInSign(lon) { return norm360(lon) % 30; }
+
+function computeChart({ year, month, day, hour, minute, second = 0, tzOffsetHours, latitude, longitude }) {
+  // convert local civil time to UTC
+  const utcHour = hour + minute / 60 + second / 3600 - tzOffsetHours;
+  const jd = julianDay(year, month, day, utcHour);
+  const ayan = lahiriAyanamsa(jd);
+
+  const tropical = {};
+  tropical.Sun = sunLongitude(jd);
+  tropical.Moon = moonLongitude(jd);
+  tropical.Mercury = planetGeoLongitude('Mercury', jd);
+  tropical.Venus = planetGeoLongitude('Venus', jd);
+  tropical.Mars = planetGeoLongitude('Mars', jd);
+  tropical.Jupiter = planetGeoLongitude('Jupiter', jd);
+  tropical.Saturn = planetGeoLongitude('Saturn', jd);
+  const rahuT = rahuLongitude(jd);
+  tropical.Rahu = rahuT;
+  tropical.Ketu = norm360(rahuT + 180);
+
+  const ascT = ascendantTropical(jd, latitude, longitude);
+  const ascSid = norm360(ascT - ayan);
+  const ascSign = signOf(ascSid);
+
+  const retro = {
+    Mercury: isRetrograde('Mercury', jd),
+    Venus: isRetrograde('Venus', jd),
+    Mars: isRetrograde('Mars', jd),
+    Jupiter: isRetrograde('Jupiter', jd),
+    Saturn: isRetrograde('Saturn', jd),
+    Rahu: true, Ketu: true, Sun: false, Moon: false
+  };
+
+  const planets = {};
+  for (const p of ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]) {
+    const sid = norm360(tropical[p] - ayan);
+    const sign = signOf(sid);
+    const house = ((sign - ascSign + 12) % 12) + 1; // whole-sign houses
+    planets[p] = {
+      longitude: +sid.toFixed(4),
+      sign,
+      signName: SIGNS[sign],
+      degree: +degInSign(sid).toFixed(2),
+      house,
+      retrograde: retro[p],
+      nakshatra: nakshatraInfo(sid).name,
+      pada: nakshatraInfo(sid).pada
+    };
+  }
+
+  const moonNak = nakshatraInfo(planets.Moon.longitude);
+  const birthDate = new Date(Date.UTC(year, month - 1, day, Math.floor(utcHour),
+    Math.round((utcHour % 1) * 60)));
+  const dasha = vimshottariDasha(planets.Moon.longitude, birthDate);
+
+  // ---- Navāṁśa (D-9) divisional chart ----
+  // Each 30° rāśi is split into 9 parts of 3°20′. The navāṁśa sign is counted
+  // from a starting sign fixed by the rāśi's element:
+  //   Fire (Aries/Leo/Sag) → start Aries; Earth (Tau/Vir/Cap) → start Capricorn;
+  //   Air (Gem/Lib/Aqu) → start Libra; Water (Can/Sco/Pis) → start Cancer.
+  function navamsaSign(siderealLon) {
+    const rasi = signOf(siderealLon);
+    const within = degInSign(siderealLon);
+    const part = Math.floor(within / (30 / 9)); // 0..8
+    const startBy = [0, 9, 6, 3]; // fire, earth, air, water → Aries,Cap,Lib,Cancer
+    const elem = rasi % 4; // 0 fire,1 earth,2 air,3 water (Aries=0 fire, Tau=1 earth...)
+    const start = startBy[elem];
+    return (start + part) % 12;
+  }
+  const d9AscSign = navamsaSign(ascSid);
+  const navamsa = { ascendant: { sign: d9AscSign, signName: SIGNS[d9AscSign], signSans: SIGNS_SANS[d9AscSign] }, planets: {} };
+  for (const p of ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]) {
+    const ns = navamsaSign(planets[p].longitude);
+    navamsa.planets[p] = {
+      sign: ns,
+      signName: SIGNS[ns],
+      house: ((ns - d9AscSign + 12) % 12) + 1,
+      retrograde: planets[p].retrograde,
+      // vargottama = same sign in D-1 and D-9 (a mark of strength)
+      vargottama: ns === planets[p].sign
+    };
+  }
+
+  // ---- House lordships: which planet rules each house, for THIS ascendant ----
+  // sign ruler table (graha that owns each sign 0-11)
+  const SIGN_LORD = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury",
+    "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"];
+  const houseLordOf = {};   // house -> ruling planet
+  const lordOfHouses = {};  // planet -> [houses it rules]
+  for (let h = 1; h <= 12; h++) {
+    const signIdx = (ascSign + h - 1) % 12;
+    const lord = SIGN_LORD[signIdx];
+    houseLordOf[h] = lord;
+    (lordOfHouses[lord] = lordOfHouses[lord] || []).push(h);
+  }
+
+  return {
+    jd, ayanamsa: +ayan.toFixed(4),
+    ascendant: { longitude: +ascSid.toFixed(4), sign: ascSign, signName: SIGNS[ascSign], signSans: SIGNS_SANS[ascSign], degree: +degInSign(ascSid).toFixed(2) },
+    planets,
+    navamsa,
+    moonNakshatra: moonNak,
+    dasha,
+    houseLordOf,
+    lordOfHouses,
+    birthDate
+  };
+}
+
+// expose period helpers for the app layer
+function getPredictionWindow(chart, fromDate, years, lookbackYears) {
+  const lb = lookbackYears || 0;
+  const start = new Date(fromDate.getTime() - lb * YEAR_MS);
+  const to = new Date(fromDate.getTime() + years * YEAR_MS);
+  return antardashasInWindow(chart.dasha, start, to);
+}
+
+// Node export for testing
+/* ============================================================================
+   JYOTISHA INTERPRETIVE CONTENT
+   Significations drawn from the Jyotisha framework taught in
+   "Jyotisha for Beginners Vol. One" by Marc Boney (grahas, rasis, bhavas,
+   lordships, dignities, Vimshottari dasha). Educational use.
+   ========================================================================== */
+
+const GRAHA_INFO = {
+  Sun: { sans: "Sūrya", glyph: "☉", color: "#d98324", nature: "Mild malefic / Sattvic royal",
+    keywords: ["soul", "ego", "vitality", "authority", "father", "self-confidence"],
+    summary: "The Sun (Sūrya) is the Ātmakāraka — the significator of the soul, the self, and one's essential identity. It governs vitality, willpower, authority, status, and the relationship with the father. A strong Sun gives leadership, dignity, and a noble disposition; an afflicted Sun can incline toward pride, arrogance, or a fragile ego." },
+  Moon: { sans: "Candra", glyph: "☽", color: "#c0c5ce", nature: "Benefic (waxing) / mind",
+    keywords: ["mind", "emotions", "mother", "moods", "receptivity", "comfort"],
+    summary: "The Moon (Candra) rules the mind (manas), emotions, moods, and the nurturing principle. It signifies the mother, the public, the home, and one's sense of inner comfort. The Moon's nakshatra at birth is the seed of the entire Vimśottarī Daśā timeline. A strong, bright Moon gives emotional stability and popularity; an afflicted Moon can bring restlessness or moodiness." },
+  Mars: { sans: "Maṅgala", glyph: "♂", color: "#c0392b", nature: "Malefic / Tamasic warrior",
+    keywords: ["energy", "courage", "drive", "conflict", "siblings", "land"],
+    summary: "Mars (Maṅgala / Kuja) is the warrior — the force of energy, courage, ambition, and assertion. It governs physical drive, competition, brothers, real estate, and surgery. A well-placed Mars gives bravery, discipline, and technical skill; afflicted, it can manifest as anger, impulsiveness, accidents, or conflict." },
+  Mercury: { sans: "Budha", glyph: "☿", color: "#27ae60", nature: "Neutral / Rajasic intellect",
+    keywords: ["intellect", "communication", "commerce", "speech", "learning", "wit"],
+    summary: "Mercury (Budha) is the prince of the chart — quick, adaptable, and intelligent. It rules speech, reasoning, writing, commerce, and analytical skill. Mercury takes on the coloring of the planets it associates with. A strong Mercury gives eloquence, business acumen, and mental agility; afflicted, it can bring nervousness, indecision, or deceptive speech." },
+  Jupiter: { sans: "Guru", glyph: "♃", color: "#e6a817", nature: "Great benefic / Sattvic teacher",
+    keywords: ["wisdom", "expansion", "fortune", "children", "dharma", "guru"],
+    summary: "Jupiter (Guru / Bṛhaspati) is the Great Benefic — the teacher, counselor, and bestower of grace, wisdom, and good fortune. It governs higher knowledge, dharma, children, wealth, and spiritual growth. Jupiter's aspect is profoundly protective. A strong Jupiter gives optimism, generosity, and prosperity; weak, it can incline toward excess or misplaced faith." },
+  Venus: { sans: "Śukra", glyph: "♀", color: "#9b59b6", nature: "Benefic / Rajasic minister",
+    keywords: ["love", "beauty", "relationships", "luxury", "art", "spouse"],
+    summary: "Venus (Śukra) is the minister of pleasure and refinement — love, beauty, art, comfort, vehicles, and the marriage partner (especially for men). It also governs the deeper power of regeneration (it alone knows the mṛta-sañjīvanī mantra). A strong Venus gives charm, artistic talent, and harmonious relationships; afflicted, it can bring indulgence or relationship difficulty." },
+  Saturn: { sans: "Śani", glyph: "♄", color: "#34495e", nature: "Great malefic / Tamasic servant",
+    keywords: ["discipline", "delay", "karma", "labor", "longevity", "detachment"],
+    summary: "Saturn (Śani) is the Great Teacher through hardship — the lord of time, discipline, limitation, and karmic accountability. It governs labor, service, longevity, the masses, and renunciation. Saturn delays but does not deny; its lessons mature slowly. A strong Saturn gives endurance, responsibility, and eventual lasting success; afflicted, it brings delay, fear, or chronic difficulty." },
+  Rahu: { sans: "Rāhu", glyph: "☊", color: "#16a085", nature: "Shadow malefic / North Node",
+    keywords: ["obsession", "ambition", "foreign", "illusion", "innovation", "amplification"],
+    summary: "Rāhu, the North Node of the Moon, is the great amplifier and the hunger for worldly experience. It magnifies whatever it touches, drives intense ambition, and is drawn to the foreign, the unconventional, and the taboo. Rāhu can bring sudden rise and material success, but also confusion, obsession, and illusion (māyā). It signifies the unfulfilled desires the soul comes to explore." },
+  Ketu: { sans: "Ketu", glyph: "☋", color: "#7f8c8d", nature: "Shadow malefic / South Node",
+    keywords: ["detachment", "spirituality", "past karma", "loss", "intuition", "moksha"],
+    summary: "Ketu, the South Node, is the headless one — the significator of detachment, past-life mastery, and spiritual liberation (mokṣa). Where Rāhu craves, Ketu renounces. It can bring sudden separations or losses in worldly matters while granting deep intuition, research ability, and spiritual insight. Ketu's house often shows where one feels mysteriously 'already done' with material striving." }
+};
+
+const SIGN_INFO = {
+  0: { name: "Aries", sans: "Meṣa", lord: "Mars", element: "Fire", quality: "Movable (Cara)", symbol: "Ram",
+    traits: "Pioneering, assertive, courageous, impulsive, independent." },
+  1: { name: "Taurus", sans: "Vṛṣabha", lord: "Venus", element: "Earth", quality: "Fixed (Sthira)", symbol: "Bull",
+    traits: "Stable, sensual, patient, resource-oriented, stubborn." },
+  2: { name: "Gemini", sans: "Mithuna", lord: "Mercury", element: "Air", quality: "Dual (Dvisvabhāva)", symbol: "Couple",
+    traits: "Communicative, curious, versatile, intellectual, restless." },
+  3: { name: "Cancer", sans: "Karka", lord: "Moon", element: "Water", quality: "Movable (Cara)", symbol: "Crab",
+    traits: "Nurturing, emotional, protective, intuitive, sensitive." },
+  4: { name: "Leo", sans: "Siṃha", lord: "Sun", element: "Fire", quality: "Fixed (Sthira)", symbol: "Lion",
+    traits: "Regal, confident, generous, dramatic, authoritative." },
+  5: { name: "Virgo", sans: "Kanyā", lord: "Mercury", element: "Earth", quality: "Dual (Dvisvabhāva)", symbol: "Maiden",
+    traits: "Analytical, precise, service-minded, discriminating, critical." },
+  6: { name: "Libra", sans: "Tulā", lord: "Venus", element: "Air", quality: "Movable (Cara)", symbol: "Scales",
+    traits: "Diplomatic, balanced, relational, aesthetic, indecisive." },
+  7: { name: "Scorpio", sans: "Vṛścika", lord: "Mars", element: "Water", quality: "Fixed (Sthira)", symbol: "Scorpion",
+    traits: "Intense, secretive, transformative, penetrating, magnetic." },
+  8: { name: "Sagittarius", sans: "Dhanu", lord: "Jupiter", element: "Fire", quality: "Dual (Dvisvabhāva)", symbol: "Archer",
+    traits: "Philosophical, optimistic, dharmic, freedom-loving, blunt." },
+  9: { name: "Capricorn", sans: "Makara", lord: "Saturn", element: "Earth", quality: "Movable (Cara)", symbol: "Crocodile",
+    traits: "Ambitious, disciplined, practical, enduring, reserved." },
+  10: { name: "Aquarius", sans: "Kumbha", lord: "Saturn", element: "Air", quality: "Fixed (Sthira)", symbol: "Water-bearer",
+    traits: "Humanitarian, unconventional, intellectual, detached, idealistic." },
+  11: { name: "Pisces", sans: "Mīna", lord: "Jupiter", element: "Water", quality: "Dual (Dvisvabhāva)", symbol: "Fishes",
+    traits: "Compassionate, imaginative, spiritual, dreamy, impressionable." }
+};
+
+const HOUSE_INFO = {
+  1: { sans: "Tanu Bhāva", name: "House of the Body / Self", goal: "Dharma",
+    sig: "The physical body, appearance, personality, vitality, the head, and the overall direction of life. The ascendant is the lens through which the whole chart is read." },
+  2: { sans: "Dhana Bhāva", name: "House of Wealth", goal: "Artha",
+    sig: "Accumulated wealth, savings, family, speech, food, and the face. Indicates one's earning capacity and relationship to material resources." },
+  3: { sans: "Sahaja Bhāva", name: "House of Courage & Siblings", goal: "Kāma",
+    sig: "Younger siblings, courage, initiative, communication, short journeys, hands and arms, and self-effort (parākrama)." },
+  4: { sans: "Bandhu Bhāva", name: "House of Home & Mother", goal: "Mokṣa",
+    sig: "Mother, home, land, property, vehicles, emotional foundations, education, and inner happiness (sukha)." },
+  5: { sans: "Putra Bhāva", name: "House of Children & Intellect", goal: "Dharma",
+    sig: "Children, creativity, intelligence, romance, speculation, and pūrva-puṇya (merit from past lives). A key house for mantra and devotion." },
+  6: { sans: "Ari Bhāva", name: "House of Enemies & Health", goal: "Artha",
+    sig: "Enemies, debts, disease, obstacles, daily work, service, and competition. A strong 6th gives the power to overcome difficulties." },
+  7: { sans: "Yuvati Bhāva", name: "House of Partnership", goal: "Kāma",
+    sig: "Marriage, the spouse, business partnerships, contracts, and public dealings. The point of 'the other'." },
+  8: { sans: "Randhra Bhāva", name: "House of Longevity & Transformation", goal: "Mokṣa",
+    sig: "Longevity, death and rebirth, sudden events, hidden things, occult knowledge, inheritance, and deep transformation." },
+  9: { sans: "Dharma Bhāva", name: "House of Fortune & Dharma", goal: "Dharma",
+    sig: "Father, guru, higher wisdom, religion, fortune (bhāgya), long journeys, and ethics. One of the most auspicious houses." },
+  10: { sans: "Karma Bhāva", name: "House of Career & Action", goal: "Artha",
+    sig: "Career, profession, status, reputation, authority, and public action. The most prominent angular house." },
+  11: { sans: "Lābha Bhāva", name: "House of Gains", goal: "Kāma",
+    sig: "Gains, income, profits, hopes and wishes fulfilled, elder siblings, and social networks." },
+  12: { sans: "Vyaya Bhāva", name: "House of Loss & Liberation", goal: "Mokṣa",
+    sig: "Loss, expenditure, foreign lands, seclusion, sleep, the bed-pleasures, spiritual liberation (mokṣa), and letting go." }
+};
+
+// Dignities: exaltation, debilitation, own signs, moolatrikona (sign indices 0-11)
+const DIGNITY = {
+  Sun:     { exalt: 0,  debil: 6,  own: [4] },
+  Moon:    { exalt: 1,  debil: 7,  own: [3] },
+  Mars:    { exalt: 9,  debil: 3,  own: [0, 7] },
+  Mercury: { exalt: 5,  debil: 11, own: [2, 5] },
+  Jupiter: { exalt: 3,  debil: 9,  own: [8, 11] },
+  Venus:   { exalt: 11, debil: 5,  own: [1, 6] },
+  Saturn:  { exalt: 6,  debil: 0,  own: [9, 10] },
+  Rahu:    { exalt: 1,  debil: 7,  own: [] },
+  Ketu:    { exalt: 7,  debil: 1,  own: [] }
+};
+
+function dignityOf(planet, signIdx) {
+  const d = DIGNITY[planet];
+  if (!d) return { label: "—", tone: "neutral" };
+  if (signIdx === d.exalt) return { label: "Exalted (Uccha)", tone: "great" };
+  if (signIdx === d.debil) return { label: "Debilitated (Nīca)", tone: "weak" };
+  if (d.own.includes(signIdx)) return { label: "Own Sign (Svakṣetra)", tone: "good" };
+  // friendship simplified
+  return { label: "Neutral", tone: "neutral" };
+}
+
+/* ----- House meanings condensed for prediction phrasing ----- */
+const HOUSE_DOMAINS = {
+  1: "self, health, vitality, and overall life-direction",
+  2: "wealth, savings, family, and speech",
+  3: "courage, initiative, siblings, communication, and short travels",
+  4: "home, property, mother, vehicles, and inner peace",
+  5: "children, creativity, romance, intelligence, and speculation",
+  6: "work, service, health matters, debts, competition, and overcoming enemies",
+  7: "marriage, partnerships, business deals, and public relationships",
+  8: "transformation, inheritance, research, hidden matters, and sudden change",
+  9: "fortune, higher learning, father, dharma, mentors, and long journeys",
+  10: "career, status, reputation, authority, and public achievement",
+  11: "gains, income, ambitions fulfilled, networks, and elder siblings",
+  12: "expenditure, foreign lands, spirituality, retreat, and letting go"
+};
+
+/* House categories for tone of results (kendra/trikona benefic; dusthana challenging) */
+const TRIKONA = [1, 5, 9];      // most auspicious
+const KENDRA = [1, 4, 7, 10];   // pillars of strength
+const DUSTHANA = [6, 8, 12];    // houses of difficulty/growth-through-struggle
+const MARAKA = [2, 7];          // can bring strain when malefic
+
+/* Generate a prediction for one antardasha given the chart.
+   Combines: maha lord + sub lord, each one's house placement, house lordships,
+   dignity, and natural significations. */
+function buildPrediction(chart, sub, GRAHA_INFO, SIGN_INFO, dignityOf) {
+  const mahaP = chart.planets[sub.maha];
+  const subP = chart.planets[sub.lord];
+  const mahaRules = chart.lordOfHouses[sub.maha] || [];
+  const subRules = chart.lordOfHouses[sub.lord] || [];
+  const subDig = dignityOf(sub.lord, subP.sign);
+
+  // The sub-period (antardasha) lord is the dominant driver of events within
+  // the maha; its placement house + the houses it rules show WHAT is activated.
+  const activated = [...new Set([subP.house, ...subRules])];
+
+  // Score the period 0-100 from dignity + house tone
+  let score = 50;
+  if (subDig.tone === 'great') score += 22;
+  else if (subDig.tone === 'good') score += 12;
+  else if (subDig.tone === 'weak') score -= 18;
+  if (TRIKONA.includes(subP.house)) score += 12;
+  if (KENDRA.includes(subP.house)) score += 6;
+  if (DUSTHANA.includes(subP.house)) score -= 12;
+  // benefic vs malefic natural tendency
+  const benefics = ['Jupiter', 'Venus', 'Moon', 'Mercury'];
+  const malefics = ['Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun'];
+  if (benefics.includes(sub.lord)) score += 6;
+  if (malefics.includes(sub.lord)) score -= 4;
+  // ruling a trikona is excellent; ruling a dusthana adds friction
+  if (subRules.some(h => TRIKONA.includes(h))) score += 8;
+  if (subRules.some(h => DUSTHANA.includes(h))) score -= 8;
+  score = Math.max(8, Math.min(96, score));
+
+  const verdict = score >= 70 ? { word: "Favorable", tone: "great" }
+    : score >= 55 ? { word: "Generally Positive", tone: "good" }
+    : score >= 42 ? { word: "Mixed", tone: "neutral" }
+    : { word: "Challenging — Growth Through Effort", tone: "weak" };
+
+  // Domain ratings
+  const domains = {
+    Career: ratingFor(activated, [10, 6, 11], subDig),
+    Wealth: ratingFor(activated, [2, 11, 9], subDig),
+    Relationships: ratingFor(activated, [7, 5, 4], subDig),
+    Health: ratingFor(activated, [1, 6, 8], subDig, true)
+  };
+
+  // Build narrative
+  const subInfo = GRAHA_INFO[sub.lord];
+  const subSign = SIGN_INFO[subP.sign];
+  const rulesText = subRules.length
+    ? `As ruler of your ${subRules.map(ordinalShort).join(' and ')} house${subRules.length > 1 ? 's' : ''}, it channels the affairs of ${subRules.map(h => HOUSE_DOMAINS[h].split(',')[0]).join(' and ')} into this phase. `
+    : `As a shadow planet it acts through its placement and the houses it influences. `;
+
+  const digText = subDig.tone === 'great'
+    ? `${sub.lord} is exalted in your chart, so its results here tend to manifest at their best — this is a window to act with confidence. `
+    : subDig.tone === 'good'
+    ? `${sub.lord} sits in its own sign, lending steadiness and strength to this period. `
+    : subDig.tone === 'weak'
+    ? `${sub.lord} is debilitated in your chart, so its themes require patience and conscious effort; results may come slowly or with obstacles that ultimately build resilience. `
+    : `${sub.lord} is neutrally placed, giving balanced, workable results. `;
+
+  const placeText = `Placed in your ${ordinalShort(subP.house)} house (${subSign.name}), it brings focus to ${HOUSE_DOMAINS[subP.house]}. `;
+
+  const narrative =
+    `This is the <b>${sub.maha}–${sub.lord}</b> period: the broad ${sub.maha} chapter colored by ${sub.lord}'s sub-influence. ` +
+    placeText + rulesText + digText +
+    `Expect themes of ${subInfo.keywords.slice(0, 4).join(', ')} to come forward, especially around matters of ${activated.map(h => HOUSE_DOMAINS[h].split(',')[0]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).join(', ')}.`;
+
+  // Practical guidance
+  let guidance;
+  if (verdict.tone === 'great') guidance = `A green-light phase. Initiate important projects, formalize commitments, and invest in the areas ${sub.lord} governs. Momentum is on your side.`;
+  else if (verdict.tone === 'good') guidance = `A constructive phase for steady progress. Build, consolidate, and nurture the activated areas of life; avoid overreaching but move forward with quiet confidence.`;
+  else if (verdict.tone === 'neutral') guidance = `A mixed phase requiring discernment. Some doors open while others close. Focus energy where ${sub.lord} is strong, and avoid forcing outcomes in resistant areas.`;
+  else guidance = `A demanding but maturing phase. Slow down, attend to obligations, protect health and finances, and treat obstacles as karmic lessons. What is built carefully here lasts. Strengthening ${sub.lord} through devotion or discipline is traditionally advised.`;
+
+  return { score, verdict, domains, narrative, guidance, activated, subRules, mahaRules };
+}
+
+function ratingFor(activatedHouses, relevantHouses, dig, inverse) {
+  let hits = relevantHouses.filter(h => activatedHouses.includes(h)).length;
+  let base = 2 + hits; // 2..5
+  if (dig.tone === 'great') base += 1;
+  if (dig.tone === 'weak') base -= 1;
+  // for health, dusthana activation lowers it
+  if (inverse && activatedHouses.some(h => [6, 8, 12].includes(h)) && hits > 0) base -= 1;
+  return Math.max(1, Math.min(5, base));
+}
+
+function ordinalShort(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+
+const DASHA_THEMES = {
+  Sun: "A period emphasizing self-assertion, authority, recognition, and matters of the father, government, and leadership. Vitality and ambition rise; ego must be managed.",
+  Moon: "An emotionally rich period highlighting the mind, mother, home, public life, and emotional fulfilment. Comfort, popularity, and changeability are themes.",
+  Mars: "A dynamic, energetic period favoring courage, initiative, property, and competition. Drive is high; guard against conflict, haste, and accidents.",
+  Mercury: "An intellectually active period favoring education, communication, commerce, writing, and business. Mental agility and learning are emphasized.",
+  Jupiter: "An expansive, fortunate period favoring wisdom, wealth, children, marriage, dharma, and spiritual growth. One of the most benevolent daśās.",
+  Venus: "The longest daśā (20 years), emphasizing relationships, marriage, comfort, art, luxury, and pleasure. Often materially prosperous and harmonious.",
+  Saturn: "The longest of the malefic daśās (19 years) — a period of hard work, discipline, responsibility, and karmic ripening. Slow but durable gains; patience is essential.",
+  Rahu: "An intense, ambitious 18-year period of worldly striving, sudden changes, foreign connections, and unconventional pursuits. Magnifies desires; watch for illusion.",
+  Ketu: "A 7-year period inclined toward detachment, introspection, research, and spirituality. Material matters may feel uncertain while inner life deepens."
+};
+
+/* ============================================================================
+   UPĀYA — Remedial Measures
+   Per-graha remedies. Gemstones, ruling days, colors, and named deities are
+   drawn from "Jyotisha for Beginners" (Sun→Shiva, Moon→Gauri, Rahu/Ketu→Ganesh,
+   plus the gemstone/day/color tables for all nine grahas). Bīja (seed) mantras
+   are the standard classical Vedic mantras. Charity, fasting, and devotional
+   practice reflect the book's emphasis on upāya as the prescriptive heart of
+   Jyotiṣa — the means to "modify, alleviate, or overcome" difficult karma.
+   Educational/contemplative use only.
+   ========================================================================== */
+
+const REMEDIES = {
+  Sun: {
+    deity: "Lord Sūrya / Lord Śiva",
+    mantra: "Oṃ Hrāṃ Hrīṃ Hrauṃ Saḥ Sūryāya Namaḥ",
+    mantraGayatri: "Recite the Āditya Hṛdayam or Sūrya Gāyatrī at sunrise.",
+    gem: "Ruby (māṇikya) — only on expert advice",
+    day: "Sunday",
+    color: "Red / gold",
+    charity: "Donate wheat, jaggery, copper, or red cloth on Sunday morning.",
+    practice: "Offer water (arghya) to the rising Sun; honour the father and elders; cultivate steady self-discipline.",
+    metal: "Gold or copper"
+  },
+  Moon: {
+    deity: "Goddess Gaurī / Pārvatī",
+    mantra: "Oṃ Śrāṃ Śrīṃ Śrauṃ Saḥ Candrāya Namaḥ",
+    mantraGayatri: "Recite the Candra Gāyatrī, especially on Monday evenings.",
+    gem: "Pearl or moonstone — only on expert advice",
+    day: "Monday",
+    color: "White / silver",
+    charity: "Donate milk, rice, white cloth, or silver on Monday.",
+    practice: "Honour the mother and maternal figures; keep emotional routines steady; spend calm time near water.",
+    metal: "Silver"
+  },
+  Mars: {
+    deity: "Lord Hanumān / Lord Skanda (Kārttikeya)",
+    mantra: "Oṃ Aṃ Aṅgārakāya Namaḥ",
+    mantraGayatri: "Recite the Hanumān Cālīsā, especially on Tuesdays.",
+    gem: "Red coral (mūṅgā) — only on expert advice",
+    day: "Tuesday",
+    color: "Red",
+    charity: "Donate red lentils (masoor), red cloth, or land-related items on Tuesday.",
+    practice: "Channel energy into disciplined physical activity; practise patience to temper anger and haste; serve siblings.",
+    metal: "Copper"
+  },
+  Mercury: {
+    deity: "Lord Viṣṇu (as Budha) / Sarasvatī for intellect",
+    mantra: "Oṃ Brāṃ Brīṃ Brauṃ Saḥ Budhāya Namaḥ",
+    mantraGayatri: "Recite the Viṣṇu Sahasranāma or Budha Gāyatrī on Wednesday.",
+    gem: "Emerald (panna) — only on expert advice",
+    day: "Wednesday",
+    color: "Green",
+    charity: "Donate green moong dal, green cloth, or books on Wednesday.",
+    practice: "Support learning and education; speak truthfully and clearly; feed birds (especially green/leafy offerings).",
+    metal: "Bronze"
+  },
+  Jupiter: {
+    deity: "Lord Bṛhaspati / Lord Viṣṇu",
+    mantra: "Oṃ Grāṃ Grīṃ Grauṃ Saḥ Gurave Namaḥ",
+    mantraGayatri: "Recite the Guru Gāyatrī or Viṣṇu mantras on Thursday.",
+    gem: "Yellow sapphire (pukhrāj) — only on expert advice",
+    day: "Thursday",
+    color: "Yellow / gold",
+    charity: "Donate yellow items — turmeric, gram dal, gold, saffron — to teachers or temples on Thursday.",
+    practice: "Honour teachers, gurus, and elders; study scripture; act with generosity and ethical (dhārmic) conduct.",
+    metal: "Gold"
+  },
+  Venus: {
+    deity: "Goddess Lakṣmī / Śukra",
+    mantra: "Oṃ Drāṃ Drīṃ Drauṃ Saḥ Śukrāya Namaḥ",
+    mantraGayatri: "Recite the Śrī Sūkta or Lakṣmī mantras on Friday.",
+    gem: "Diamond or white sapphire — only on expert advice",
+    day: "Friday",
+    color: "White / pastel",
+    charity: "Donate white sweets, curd, white cloth, or perfume on Friday.",
+    practice: "Cultivate harmony in relationships; appreciate art and beauty; practise generosity without indulgence.",
+    metal: "Silver"
+  },
+  Saturn: {
+    deity: "Lord Śani / Lord Hanumān / Lord Śiva",
+    mantra: "Oṃ Prāṃ Prīṃ Prauṃ Saḥ Śanaiścarāya Namaḥ",
+    mantraGayatri: "Recite the Hanumān Cālīsā or Śani mantras on Saturday.",
+    gem: "Blue sapphire (nīlam) — only on strict expert advice (powerful, test first)",
+    day: "Saturday",
+    color: "Black / dark blue",
+    charity: "Donate black sesame, iron, mustard oil, or warm clothing/food to the needy and labourers on Saturday.",
+    practice: "Serve the elderly, the poor, and workers; embrace discipline and patience; fulfil duties without complaint.",
+    metal: "Iron"
+  },
+  Rahu: {
+    deity: "Lord Gaṇeśa / Goddess Durgā",
+    mantra: "Oṃ Bhrāṃ Bhrīṃ Bhrauṃ Saḥ Rāhave Namaḥ",
+    mantraGayatri: "Recite Gaṇeśa mantras or the Durgā Saptaśatī.",
+    gem: "Hessonite (gomed) — only on expert advice",
+    day: "Saturday",
+    color: "Smoky / dark",
+    charity: "Donate sesame, blankets, or mustard oil; feed the marginalised. Worship Gaṇeśa before new ventures.",
+    practice: "Avoid shortcuts and deception; ground ambition in ethics; meditate to steady a scattered or obsessive mind.",
+    metal: "Lead / mixed metal"
+  },
+  Ketu: {
+    deity: "Lord Gaṇeśa / Lord Skanda",
+    mantra: "Oṃ Srāṃ Srīṃ Srauṃ Saḥ Ketave Namaḥ",
+    mantraGayatri: "Recite Gaṇeśa mantras; cultivate silent meditation.",
+    gem: "Cat's-eye (lehsunia) — only on expert advice",
+    day: "Saturday",
+    color: "Multicolour / grey",
+    charity: "Donate to spiritual causes, ascetics, or animal welfare; feed dogs.",
+    practice: "Lean into meditation, retreat, and study; release attachment to outcomes; pursue inner (spiritual) goals.",
+    metal: "Mixed metal"
+  }
+};
+
+/* General philosophy text from the book's framing of upāya */
+const UPAYA_INTRO = "Jyotiṣa was not given merely to predict karma, but to do something about it. Its prescriptive side — <i>upāya</i>, or remedial measures — works on the spiritual and energetic level to modify, soften, or in some cases neutralise difficult karma. Karma is held to be of three kinds: <b>fixed</b> (deeply ingrained, yielding only to sustained spiritual practice), <b>firm</b> (solid but responsive to determined effort), and <b>flexible</b> (relatively easy to change). Remedies are most effective on firm and flexible karma; even fixed patterns can be eased through grace and devotion. The classical remedies fall into a few families: <b>mantra</b> (sacred sound), <b>devotion</b> to the planet's presiding deity, <b>charity (dāna)</b> aligned with the planet, <b>service</b> in the planet's domain, and — used cautiously and only on expert advice — <b>gemstones</b> to strengthen a weak but well-disposed graha.";
+
+/* =================== APP =================== */
+(function(){
+  // starfield
+  const sf = document.getElementById('stars');
+  for(let i=0;i<70;i++){const s=document.createElement('span');
+    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*4)+'s';
+    s.style.transform='scale('+(0.5+Math.random()*1.3)+')';sf.appendChild(s);}
+
+  // timezone dropdown
+  const tz=document.getElementById('tz');
+  const offsets=[
+    [-12,"UTC−12:00"],[-11,"UTC−11:00"],[-10,"UTC−10:00 Hawaii"],[-9,"UTC−09:00 Alaska"],
+    [-8,"UTC−08:00 Pacific"],[-7,"UTC−07:00 Mountain"],[-6,"UTC−06:00 Central"],
+    [-5,"UTC−05:00 Eastern"],[-4,"UTC−04:00 Atlantic"],[-3.5,"UTC−03:30"],[-3,"UTC−03:00"],
+    [0,"UTC±00:00 London (GMT)"],[1,"UTC+01:00 Central Europe"],[2,"UTC+02:00 Eastern Europe"],
+    [3,"UTC+03:00 Moscow"],[3.5,"UTC+03:30 Tehran"],[4,"UTC+04:00 Gulf"],[4.5,"UTC+04:30 Kabul"],
+    [5,"UTC+05:00"],[5.5,"UTC+05:30 India (IST)"],[5.75,"UTC+05:45 Nepal"],[6,"UTC+06:00"],
+    [6.5,"UTC+06:30"],[7,"UTC+07:00"],[8,"UTC+08:00 China/Singapore"],[9,"UTC+09:00 Japan"],
+    [9.5,"UTC+09:30 Adelaide"],[10,"UTC+10:00 Sydney"],[11,"UTC+11:00"],[12,"UTC+12:00"],
+    [13,"UTC+13:00"]
+  ];
+  offsets.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;
+    if(v===5.5)o.selected=true;tz.appendChild(o);});
+
+  // geocoding via Open-Meteo (no key, CORS-enabled)
+  const findBtn=document.getElementById('findBtn');
+  const placeHint=document.getElementById('placeHint');
+  findBtn.addEventListener('click',async ()=>{
+    const q=document.getElementById('place').value.trim();
+    if(!q){placeHint.textContent="Please type a city name first.";return;}
+    placeHint.textContent="Searching…";
+    try{
+      const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(q));
+      const d=await r.json();
+      if(d.results&&d.results.length){
+        const g=d.results[0];
+        document.getElementById('lat').value=g.latitude.toFixed(4);
+        document.getElementById('lon').value=g.longitude.toFixed(4);
+        // best-guess timezone offset from longitude (user can refine)
+        placeHint.innerHTML='Found <b style="color:var(--gold-bright)">'+g.name+(g.admin1?', '+g.admin1:'')+', '+g.country+'</b> — coordinates filled. Verify the time-zone selector matches the birth era.';
+      }else{
+        placeHint.textContent="No match found — please enter latitude / longitude manually.";
+      }
+    }catch(e){
+      placeHint.textContent="Lookup unavailable (offline?) — please enter coordinates manually.";
+    }
+  });
+
+  const fmtDeg=(d)=>{const deg=Math.floor(d);const m=Math.round((d-deg)*60);return deg+"° "+String(m).padStart(2,'0')+"′";};
+  const ORDER=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
+  const ABBR={Sun:"Sun",Moon:"Mon",Mars:"Mar",Mercury:"Mer",Jupiter:"Jup",Venus:"Ven",Saturn:"Sat",Rahu:"Rah",Ketu:"Ket"};
+
+  let lastChart=null, chartStyle='north';
+
+  // ---------- North Indian diamond chart ----------
+  function northChart(chart){
+    const S=420, H=S/2;
+    const asc=chart.ascendant.sign;
+    // North Indian: house 1 fixed at top-center diamond. Sign in each house = asc+offset.
+    // Standard fixed house positions (centroids) for label placement:
+    const housePos=[
+      [H,H*0.5],          //1 top center
+      [H*0.5,H*0.28],     //2 upper-left
+      [H*0.28,H*0.5],     //3 left-upper
+      [H*0.5,H],          //4 center-left
+      [H*0.28,H*1.5],     //5 left-lower
+      [H*0.5,H*1.72],     //6 lower-left
+      [H,H*1.5],          //7 bottom center
+      [H*1.5,H*1.72],     //8 lower-right
+      [H*1.72,H*1.5],     //9 right-lower
+      [H*1.5,H],          //10 center-right
+      [H*1.72,H*0.5],     //11 right-upper
+      [H*1.5,H*0.28]      //12 upper-right
+    ];
+    let svg=`<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
+    // outer square + diagonals + inner diamond
+    svg+=`<rect x="2" y="2" width="${S-4}" height="${S-4}" class="chart-line"/>`;
+    svg+=`<line x1="2" y1="2" x2="${S-2}" y2="${S-2}" class="chart-line"/>`;
+    svg+=`<line x1="${S-2}" y1="2" x2="2" y2="${S-2}" class="chart-line"/>`;
+    svg+=`<polygon points="${H},2 ${S-2},${H} ${H},${S-2} 2,${H}" class="chart-line"/>`;
+    // group planets by house
+    const inHouse={};for(let i=1;i<=12;i++)inHouse[i]=[];
+    ORDER.forEach(p=>{inHouse[chart.planets[p].house].push(p);});
+    for(let h=1;h<=12;h++){
+      const [x,y]=housePos[h-1];
+      const signNum=((asc+h-1)%12)+1;
+      svg+=`<text x="${x}" y="${y-22}" text-anchor="middle" class="house-num">${signNum}</text>`;
+      if(h===1)svg+=`<text x="${x}" y="${y-38}" text-anchor="middle" class="asc-mark">Asc</text>`;
+      const list=inHouse[h];
+      list.forEach((p,i)=>{
+        const cols=Math.min(list.length,3);
+        const col=i%cols, rowN=Math.floor(i/cols);
+        const dx=(col-(cols-1)/2)*34;
+        const dy=rowN*17;
+        const pd=chart.planets[p];
+        const col2=GRAHA_INFO[p].color;
+        svg+=`<text x="${x+dx}" y="${y+dy}" text-anchor="middle" class="planet-txt" fill="${col2}">${ABBR[p]}${pd.retrograde?'ᴿ':''}</text>`;
+        svg+=`<text x="${x+dx}" y="${y+dy+13}" text-anchor="middle" font-size="10" fill="var(--muted)">${Math.floor(pd.degree)}°</text>`;
+      });
+    }
+    svg+=`</svg>`;return svg;
+  }
+
+  // ---------- South Indian fixed-grid chart ----------
+  function southChart(chart){
+    const S=420, cell=S/4;
+    // fixed sign positions in South Indian grid (sign index 0-11)
+    // layout: 4x4 with center 2x2 blank
+    const pos={ //signIdx -> [col,row]
+      11:[0,0],0:[1,0],1:[2,0],2:[3,0],
+      10:[0,1],            3:[3,1],
+      9:[0,2],             4:[3,2],
+      8:[0,3],7:[1,3],6:[2,3],5:[3,3]
+    };
+    const asc=chart.ascendant.sign;
+    const inSign={};for(let i=0;i<12;i++)inSign[i]=[];
+    ORDER.forEach(p=>inSign[chart.planets[p].sign].push(p));
+    let svg=`<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
+    svg+=`<rect x="2" y="2" width="${S-4}" height="${S-4}" class="chart-line"/>`;
+    for(let i=1;i<4;i++){
+      svg+=`<line x1="${i*cell}" y1="2" x2="${i*cell}" y2="${S-2}" class="chart-line"/>`;
+      svg+=`<line x1="2" y1="${i*cell}" x2="${S-2}" y2="${i*cell}" class="chart-line"/>`;
+    }
+    // blank center
+    svg+=`<rect x="${cell}" y="${cell}" width="${cell*2}" height="${cell*2}" fill="rgba(13,10,31,0.4)" stroke="none"/>`;
+    svg+=`<text x="${S/2}" y="${S/2-6}" text-anchor="middle" font-family="Marcellus" font-size="15" fill="var(--gold-deep)">${(chart.name||'Rāśi')}</text>`;
+    svg+=`<text x="${S/2}" y="${S/2+14}" text-anchor="middle" font-size="12" fill="var(--muted)">Chart (D-1)</text>`;
+    for(let s=0;s<12;s++){
+      const [c,r]=pos[s];const x=c*cell,y=r*cell;
+      svg+=`<text x="${x+6}" y="${y+16}" font-size="11" fill="var(--gold-deep)" font-family="Marcellus">${SIGN_INFO[s].name.slice(0,3)}</text>`;
+      if(s===asc){
+        svg+=`<line x1="${x+2}" y1="${y+2}" x2="${x+22}" y2="${y+22}" stroke="var(--gold-bright)" stroke-width="1.5"/>`;
+      }
+      const list=inSign[s];
+      list.forEach((p,i)=>{
+        const px=x+8+(i%2)*(cell/2);
+        const py=y+34+Math.floor(i/2)*18;
+        svg+=`<text x="${px}" y="${py}" class="planet-txt" font-size="13" fill="${GRAHA_INFO[p].color}">${ABBR[p]}${chart.planets[p].retrograde?'ᴿ':''}</text>`;
+      });
+    }
+    svg+=`</svg>`;return svg;
+  }
+
+  // ---------- Navāṁśa (D-9) chart — South Indian fixed grid ----------
+  function navamsaChart(chart){
+    const S=420, cell=S/4;
+    const pos={11:[0,0],0:[1,0],1:[2,0],2:[3,0],10:[0,1],3:[3,1],9:[0,2],4:[3,2],8:[0,3],7:[1,3],6:[2,3],5:[3,3]};
+    const asc=chart.navamsa.ascendant.sign;
+    const inSign={};for(let i=0;i<12;i++)inSign[i]=[];
+    ORDER.forEach(p=>inSign[chart.navamsa.planets[p].sign].push(p));
+    let svg=`<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
+    svg+=`<rect x="2" y="2" width="${S-4}" height="${S-4}" class="chart-line"/>`;
+    for(let i=1;i<4;i++){
+      svg+=`<line x1="${i*cell}" y1="2" x2="${i*cell}" y2="${S-2}" class="chart-line"/>`;
+      svg+=`<line x1="2" y1="${i*cell}" x2="${S-2}" y2="${i*cell}" class="chart-line"/>`;
+    }
+    svg+=`<rect x="${cell}" y="${cell}" width="${cell*2}" height="${cell*2}" fill="rgba(13,10,31,0.4)" stroke="none"/>`;
+    svg+=`<text x="${S/2}" y="${S/2-6}" text-anchor="middle" font-family="Marcellus" font-size="15" fill="var(--gold-deep)">Navāṁśa</text>`;
+    svg+=`<text x="${S/2}" y="${S/2+14}" text-anchor="middle" font-size="12" fill="var(--muted)">Chart (D-9)</text>`;
+    for(let s=0;s<12;s++){
+      const [c,r]=pos[s];const x=c*cell,y=r*cell;
+      svg+=`<text x="${x+6}" y="${y+16}" font-size="11" fill="var(--gold-deep)" font-family="Marcellus">${SIGN_INFO[s].name.slice(0,3)}</text>`;
+      if(s===asc) svg+=`<line x1="${x+2}" y1="${y+2}" x2="${x+22}" y2="${y+22}" stroke="var(--gold-bright)" stroke-width="1.5"/>`;
+      inSign[s].forEach((p,i)=>{
+        const px=x+8+(i%2)*(cell/2);
+        const py=y+34+Math.floor(i/2)*18;
+        const vg=chart.navamsa.planets[p].vargottama;
+        svg+=`<text x="${px}" y="${py}" class="planet-txt" font-size="13" fill="${GRAHA_INFO[p].color}">${ABBR[p]}${vg?'°':''}</text>`;
+      });
+    }
+    svg+=`</svg>`;return svg;
+  }
+
+  function renderChartDiagram(){
+    const box=document.getElementById('chartDiagram');
+    box.innerHTML = chartStyle==='north'? northChart(lastChart) : southChart(lastChart);
+  }
+
+  // ---------- main render ----------
+  function render(chart, name){
+    chart.name=name;
+    lastChart=chart;
+    const R=document.getElementById('results');
+    const asc=chart.ascendant;
+    const moonNak=chart.moonNakshatra;
+
+    let html=`
+    <div class="summary-grid animate">
+      <div class="stat"><div class="lbl">Ascendant · Lagna</div><div class="val">${asc.signName}</div><div class="sub">${asc.signSans} · ${fmtDeg(asc.degree)}</div></div>
+      <div class="stat"><div class="lbl">Moon Sign · Rāśi</div><div class="val">${chart.planets.Moon.signName}</div><div class="sub">${SIGN_INFO[chart.planets.Moon.sign].sans}</div></div>
+      <div class="stat"><div class="lbl">Birth Star · Nakṣatra</div><div class="val">${moonNak.name}</div><div class="sub">Pāda ${moonNak.pada} · lord ${moonNak.lord}</div></div>
+      <div class="stat"><div class="lbl">Sun Sign · Sūrya</div><div class="val">${chart.planets.Sun.signName}</div><div class="sub">${SIGN_INFO[chart.planets.Sun.sign].sans}</div></div>
+    </div>`;
+
+    // chart + table
+    html+=`<div class="section-title">The Birth Chart · Janma Kuṇḍalī</div>
+      <div class="section-sub">Computed with the Lahiri (Citrapakṣa) ayanāṁśa of ${chart.ayanamsa}° and whole-sign houses.</div>
+      <div class="chart-layout">
+        <div class="chart-box">
+          <div class="chart-style-toggle">
+            <button id="northBtn" class="active">North Indian</button>
+            <button id="southBtn">South Indian</button>
+          </div>
+          <div id="chartDiagram"></div>
+        </div>
+        <div class="chart-box" style="overflow-x:auto">
+          <table><thead><tr><th>Graha</th><th>Sign</th><th>Deg.</th><th>House</th><th>Nakṣatra</th><th>Dignity</th></tr></thead><tbody>`;
+    ORDER.forEach(p=>{
+      const x=chart.planets[p];
+      const dig=dignityOf(p,x.sign);
+      html+=`<tr>
+        <td><span class="pl-glyph" style="color:${GRAHA_INFO[p].color}">${GRAHA_INFO[p].glyph}</span>${p} ${x.retrograde?'<span class="retro">℞</span>':''}</td>
+        <td>${x.signName}</td>
+        <td>${fmtDeg(x.degree)}</td>
+        <td>${x.house}</td>
+        <td>${x.nakshatra} <span style="color:var(--muted)">·${x.pada}</span></td>
+        <td><span class="pill ${dig.tone}">${dig.label}</span></td>
+      </tr>`;
+    });
+    html+=`</tbody></table></div></div>`;
+
+    // ---------- Navāṁśa (D-9) divisional chart ----------
+    const vargPlanets=ORDER.filter(p=>chart.navamsa.planets[p].vargottama);
+    html+=`<div class="section-title">The Navāṁśa · D-9 Divisional Chart</div>
+      <div class="section-sub">The ninth-harmonic chart — the "chart of the spouse and of dharma." Vedic astrologers read it alongside the birth chart to judge a planet's deeper strength, the inner soul-direction, and matters of marriage and fortune. A planet strong here can redeem weakness in the main chart, and vice versa.</div>
+      <div class="chart-layout">
+        <div class="chart-box"><div id="navamsaDiagram"></div></div>
+        <div class="chart-box" style="overflow-x:auto">
+          <table><thead><tr><th>Graha</th><th>D-1 Sign</th><th>D-9 Sign</th><th>D-9 House</th><th>Note</th></tr></thead><tbody>`;
+    ORDER.forEach(p=>{
+      const d1=chart.planets[p], d9=chart.navamsa.planets[p];
+      html+=`<tr>
+        <td><span class="pl-glyph" style="color:${GRAHA_INFO[p].color}">${GRAHA_INFO[p].glyph}</span>${p}</td>
+        <td>${d1.signName}</td>
+        <td>${d9.signName}</td>
+        <td>${d9.house}</td>
+        <td>${d9.vargottama?'<span class="pill great">Vargottama ★</span>':'<span style="color:var(--muted)">—</span>'}</td>
+      </tr>`;
+    });
+    html+=`</tbody></table></div></div>`;
+    html+=`<div class="navamsa-note">
+      <b>Reading the D-9:</b> ${chart.navamsa.ascendant.signName} rises in the Navāṁśa, which becomes the lens for the soul's inner orientation and married life.
+      ${vargPlanets.length
+        ? 'In this chart, '+vargPlanets.map(p=>'<b style="color:'+GRAHA_INFO[p].color+'">'+p+'</b>').join(', ')+' '+(vargPlanets.length===1?'is':'are')+' <b>vargottama</b> — occupying the same sign in both the birth chart and the Navāṁśa. This is a notable mark of strength: such a planet delivers its results reliably and is considered as strong as if exalted.'
+        : 'No planet is vargottama (same sign in D-1 and D-9) in this chart. That is perfectly normal — vargottama is a special bonus, not a requirement.'}
+      A traditional caution: a planet that looks strong in the birth chart but falls into a difficult sign in the Navāṁśa may promise more than it delivers, while a planet weak in D-1 but dignified in D-9 often does better than first appearances suggest.
+    </div>`;
+    const aSign=SIGN_INFO[asc.sign];
+    html+=`<div class="section-title">The Rising Sign · Lagna</div>
+      <div class="section-sub">The lens through which the whole life unfolds.</div>
+      <div class="interp" style="--accent:var(--gold)">
+        <h3><span class="ig">↑</span> ${aSign.name} Ascendant <span style="font-size:15px;color:var(--muted)">(${aSign.sans})</span></h3>
+        <div class="placement">${aSign.element} · ${aSign.quality} · Ruled by ${aSign.lord}</div>
+        <p>With ${aSign.name} rising, the personality and physical self take on its signature: <b>${aSign.traits.toLowerCase()}</b> The lord of your chart is <b>${aSign.lord}</b>, whose placement (see the table) strongly colors the direction of life. Reading the chart begins here — every house is counted from this point.</p>
+      </div>`;
+
+    // Planets interpretation
+    html+=`<div class="section-title">The Nine Grahas · Planetary Forces</div>
+      <div class="section-sub">Each graha's nature, sign, house, and condition in your chart.</div>
+      <div class="interp-grid">`;
+    ORDER.forEach(p=>{
+      const x=chart.planets[p];const g=GRAHA_INFO[p];const s=SIGN_INFO[x.sign];const h=HOUSE_INFO[x.house];
+      const dig=dignityOf(p,x.sign);
+      let digLine = dig.tone==='great'?` It is <b style="color:var(--great)">exalted</b> here — expressing at its finest.`
+        : dig.tone==='weak'?` It is <b style="color:var(--weak)">debilitated</b> here — its energies are challenged and call for conscious cultivation.`
+        : dig.tone==='good'?` It sits in its <b style="color:var(--good)">own sign</b> — comfortable and strong.`:``;
+      html+=`<div class="interp animate" style="--accent:${g.color}">
+        <h3><span class="ig">${g.glyph}</span> ${p} <span style="font-size:14px;color:var(--muted)">${g.sans}${x.retrograde?' · retrograde ℞':''}</span></h3>
+        <div class="placement">${s.name} · House ${x.house} (${h.sans})</div>
+        <p>${g.summary}</p>
+        <p style="color:var(--gold-bright);font-size:14px"><b>In your chart:</b> ${p} occupies <b>${s.name}</b> in the <b>${ordinal(x.house)} house</b> — the ${h.name.toLowerCase()}.${digLine} This brings the themes of ${g.keywords.slice(0,3).join(', ')} into the area of life governed by ${h.sans}: ${h.sig.toLowerCase()}</p>
+        <div class="kw">${g.keywords.map(k=>`<span>${k}</span>`).join('')}</div>
+      </div>`;
+    });
+    html+=`</div>`;
+
+    // Houses overview
+    html+=`<div class="section-title">The Twelve Bhāvas · Houses</div>
+      <div class="section-sub">Which sign governs each domain of life, and which grahas activate it.</div>
+      <div class="interp-grid">`;
+    for(let h=1;h<=12;h++){
+      const signIdx=(asc.sign+h-1)%12;const s=SIGN_INFO[signIdx];const info=HOUSE_INFO[h];
+      const occupants=ORDER.filter(p=>chart.planets[p].house===h);
+      html+=`<div class="interp" style="--accent:var(--gold-deep)">
+        <h3>House ${h} <span style="font-size:14px;color:var(--muted)">${info.sans}</span></h3>
+        <div class="placement">${s.name} (${s.sans}) · lord ${s.lord} · ${info.goal}</div>
+        <p style="font-size:14px">${info.sig}</p>
+        <p style="font-size:13.5px;color:var(--gold-bright)">${occupants.length?'Grahas here: '+occupants.map(p=>GRAHA_INFO[p].glyph+' '+p).join(', '):'No grahas occupy this house — read through its sign-lord '+s.lord+'.'}</p>
+      </div>`;
+    }
+    html+=`</div>`;
+
+    // Dasha
+    const now=new Date();
+    html+=`<div class="section-title">Vimśottarī Daśā · Planetary Periods</div>
+      <div class="section-sub">The 120-year cycle of life-phases, seeded by your Moon's nakṣatra (${moonNak.name}). The highlighted period is active now.</div>
+      <div class="dasha-wrap">`;
+    chart.dasha.forEach(d=>{
+      const isCur = now>=d.start && now<d.end;
+      html+=`<div class="dasha-row ${isCur?'current':''}">
+        <div class="dasha-label"><span class="lord" style="color:${GRAHA_INFO[d.lord].color}">${GRAHA_INFO[d.lord].glyph} ${d.lord}</span><span class="yrs">${d.years} years</span></div>
+        <div class="dasha-detail">
+          <div class="dates">${fmtDate(d.start)} → ${fmtDate(d.end)}${isCur?'<span class="now-badge">Current</span>':''}</div>
+          <div class="theme">${DASHA_THEMES[d.lord]}</div>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+
+    // ---------- DETAILED PREDICTION (past + future) ----------
+    html+=`<div class="section-title">Personal Forecast · Daśā–Antardaśā</div>
+      <div class="section-sub">Period-by-period predictions spanning the recent past through the years ahead, derived from how each ruling planet sits in <i>this</i> chart — its house, sign, dignity, and the life-areas it governs. Each upcoming period carries its own <i>upāya</i> (remedy), since the planets ruling each phase change as the daśā unfolds. Reviewing periods you have already lived is the traditional way to test a chart's accuracy before trusting its forward reading.</div>
+      <div class="forecast-controls">
+        <span class="fc-lbl">Window ahead:</span>
+        <button class="fc-btn active" data-yrs="5">5 years</button>
+        <button class="fc-btn" data-yrs="3">3 years</button>
+        <button class="fc-btn" data-yrs="10">10 years</button>
+      </div>
+      <div id="forecastBody"></div>`;
+
+    // ---------- REMEDIAL MEASURES (UPĀYA) ----------
+    // Identify planets that are afflicted: debilitated, in dusthana (6/8/12),
+    // or ruling a dusthana. These are the grahas a remedy traditionally targets.
+    const afflicted=[];
+    ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"].forEach(p=>{
+      const x=chart.planets[p];
+      const dig=dignityOf(p,x.sign);
+      const rules=chart.lordOfHouses[p]||[];
+      const reasons=[];
+      if(dig.tone==='weak') reasons.push('debilitated in '+x.signName);
+      if([6,8,12].includes(x.house)) reasons.push('placed in the '+ordinal(x.house)+' house (a difficult house)');
+      const dustRuled=rules.filter(hh=>[6,8,12].includes(hh));
+      if(dustRuled.length && (dig.tone==='weak'||[6,8,12].includes(x.house)))
+        reasons.push('rules the '+dustRuled.map(ordinal).join(' & ')+' house');
+      if(reasons.length) afflicted.push({p,reasons,x});
+    });
+
+    html+=`<div class="section-title">Remedial Measures · Upāya</div>
+      <div class="section-sub">If a daśā period or planet brings difficulty, the Vedic tradition offers remedies — not to override life, but to soften and rebalance it.</div>
+      <div class="upaya-intro">${UPAYA_INTRO}</div>`;
+
+    if(afflicted.length){
+      html+=`<div class="upaya-finding">In this chart, the grahas that most invite remedial support are
+        ${afflicted.map(a=>'<b style="color:'+GRAHA_INFO[a.p].color+'">'+a.p+'</b>').join(', ')}
+        — for the reasons noted below. A planet that is otherwise well-placed generally needs no remedy.</div>
+      <div class="upaya-grid">`;
+      afflicted.forEach(a=>{
+        const r=REMEDIES[a.p];const col=GRAHA_INFO[a.p].color;
+        html+=`<div class="upaya-card" style="--accent:${col}">
+          <h3><span style="color:${col};font-size:22px">${GRAHA_INFO[a.p].glyph}</span> ${a.p} <span style="font-size:14px;color:var(--muted)">${GRAHA_INFO[a.p].sans}</span></h3>
+          <div class="upaya-why">Why: ${a.reasons.join('; ')}.</div>
+          <div class="upaya-rows">
+            <div class="ur"><span class="urk">Mantra</span><span>${r.mantra}</span></div>
+            <div class="ur"><span class="urk">Devotion</span><span>${r.deity}${r.mantraGayatri?' — '+r.mantraGayatri:''}</span></div>
+            <div class="ur"><span class="urk">Day</span><span>${r.day} · color ${r.color}</span></div>
+            <div class="ur"><span class="urk">Charity</span><span>${r.charity}</span></div>
+            <div class="ur"><span class="urk">Practice</span><span>${r.practice}</span></div>
+            <div class="ur"><span class="urk">Gemstone</span><span>${r.gem}</span></div>
+          </div>
+        </div>`;
+      });
+      html+=`</div>`;
+    } else {
+      html+=`<div class="upaya-finding">No graha in this chart shows strong affliction (debilitation or difficult-house placement), so no specific remedy is indicated. General practices — honouring one's chosen deity, charity, truthful conduct, and meditation — benefit any chart. Remedies for a planet can still be adopted during its daśā period if that period proves difficult; the forecast above flags such periods and suggests targeted upāya within them.</div>`;
+    }
+
+    html+=`<div class="upaya-caution">A note of care: gemstones are powerful and can aggravate as easily as help if chosen wrongly — wear one only on the advice of a qualified astrologer who has studied the full chart. Mantra, devotion, charity, and ethical conduct, by contrast, are safe for anyone and are considered the heart of upāya. Remedies support effort and grace; they are not a substitute for practical action, medical care, or sound judgment.</div>`;
+
+    html+=`<div class="disclaimer">
+      Jyotiṣa is offered here as a contemplative and educational tradition, not as deterministic prediction. The framework — grahas, rāśis, bhāvas, dignities, lordships, and the Vimśottarī daśā–antardaśā system — follows <i>“Jyotiṣa for Beginners”</i> by Marc Boney. Astronomical positions use standard sidereal (Lahiri) calculations; period predictions are interpretive guidance, not certainties. For high-stakes life decisions consult a qualified astrologer and your own judgment. The chart is a mirror, not a master.
+    </div>`;
+
+    R.innerHTML=html;
+    R.style.display='block';
+    renderChartDiagram();
+    document.getElementById('navamsaDiagram').innerHTML=navamsaChart(lastChart);
+    renderForecast(5);
+    document.querySelectorAll('.fc-btn').forEach(btn=>{
+      btn.onclick=()=>{
+        document.querySelectorAll('.fc-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        renderForecast(parseInt(btn.dataset.yrs));
+      };
+    });
+    document.getElementById('northBtn').onclick=()=>{chartStyle='north';renderChartDiagram();
+      document.getElementById('northBtn').classList.add('active');document.getElementById('southBtn').classList.remove('active');};
+    document.getElementById('southBtn').onclick=()=>{chartStyle='south';renderChartDiagram();
+      document.getElementById('southBtn').classList.add('active');document.getElementById('northBtn').classList.remove('active');};
+    R.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  // ---------- forecast rendering ----------
+  function stars(n){let s='';for(let i=1;i<=5;i++)s+=`<span class="${i<=n?'on':'off'}">★</span>`;return s;}
+
+  function renderForecast(years){
+    const body=document.getElementById('forecastBody');
+    const from=new Date();
+    // include the recent past (~18 months) so lived periods can be reviewed,
+    // clamped so we never go before the birth date
+    // include the recent past (~18 months) so lived periods can be reviewed,
+    // clamped so we never go before the birth date
+    const YR_MS=365.2425*24*3600*1000;
+    let lookback=1.5;
+    const yearsSinceBirth=(from-lastChart.birthDate)/YR_MS;
+    if(yearsSinceBirth<lookback) lookback=Math.max(0,yearsSinceBirth);
+    const win=getPredictionWindow(lastChart, from, years, lookback);
+    if(!win.length){body.innerHTML='<p style="color:var(--muted)">No period data available for this window.</p>';return;}
+    const now=new Date();
+    let h='<div class="forecast-list">';
+    win.forEach((s,idx)=>{
+      const p=buildPrediction(lastChart, s, GRAHA_INFO, SIGN_INFO, dignityOf);
+      const isCur = now>=s.start && now<s.end;
+      const isPast = s.end<=now;
+      const mahaCol=GRAHA_INFO[s.maha].color, subCol=GRAHA_INFO[s.lord].color;
+      const dur=monthsBetween(s.start,s.end);
+      // recast the opening clause for periods already lived
+      let narrative=p.narrative;
+      if(isPast){
+        narrative=narrative
+          .replace('This is the','This was the')
+          .replace(/Expect themes of/, 'During this phase, themes of')
+          .replace(/ to come forward,/, ' would have come forward,')
+          .replace(/it brings focus to/, 'it brought focus to')
+          .replace(/it channels the affairs/, 'it channelled the affairs')
+          .replace(/into this phase\./, 'into that phase.');
+      }
+      let guide=p.guidance;
+      if(isPast) guide='<i>Looking back:</i> '+guide.charAt(0).toLowerCase()+guide.slice(1);
+      const badge = isCur?'<span class="now-badge">Now</span>'
+        : isPast?'<span class="past-badge">Lived</span>'
+        : '';
+      h+=`<div class="fc-card ${isCur?'current':''} ${isPast?'past':''}">
+        <div class="fc-head" onclick="this.parentNode.classList.toggle('open')">
+          <div class="fc-bar" style="background:linear-gradient(180deg,${mahaCol},${subCol})"></div>
+          <div class="fc-period">
+            <div class="fc-lords">
+              <span style="color:${mahaCol}">${GRAHA_INFO[s.maha].glyph} ${s.maha}</span>
+              <span class="fc-sep">→</span>
+              <span style="color:${subCol}">${GRAHA_INFO[s.lord].glyph} ${s.lord}</span>
+              ${badge}
+            </div>
+            <div class="fc-dates">${fmtDate(s.start)} – ${fmtDate(s.end)} · ${dur}</div>
+          </div>
+          <div class="fc-verdict">
+            <span class="pill ${p.verdict.tone}">${p.verdict.word}</span>
+            <span class="fc-chevron">⌄</span>
+          </div>
+        </div>
+        <div class="fc-detail">
+          <div class="fc-domains">
+            ${domainBlock('Career',p.domains.Career)}
+            ${domainBlock('Wealth',p.domains.Wealth)}
+            ${domainBlock('Relationships',p.domains.Relationships)}
+            ${domainBlock('Health',p.domains.Health)}
+          </div>
+          <p class="fc-narr">${narrative}</p>
+          <div class="fc-guide"><span class="fc-guide-lbl">${isPast?'Reflection':'Guidance'}</span> ${guide}</div>
+          ${!isPast ? remedyBlock(s.maha, s.lord, p.verdict.tone) : ''}
+        </div>
+      </div>`;
+    });
+    h+='</div>';
+    body.innerHTML=h;
+    const cur=body.querySelector('.fc-card.current');
+    if(cur)cur.classList.add('open');
+    else if(body.querySelector('.fc-card'))body.querySelector('.fc-card').classList.add('open');
+  }
+
+  function domainBlock(label,n){
+    return `<div class="fc-domain"><span class="fc-dlabel">${label}</span><span class="fc-stars">${stars(n)}</span></div>`;
+  }
+
+  // Remedy panel for a period. Shows the mahādaśā lord (the broad chapter)
+  // and the antardaśā lord (the active sub-influence). The antardaśā lord is
+  // the primary driver of events within the period, so it leads.
+  function remedyBlock(maha, sub, tone){
+    const harsh = (tone==='weak'||tone==='neutral');
+    const intro = harsh
+      ? 'This period invites active remedial support. The sub-period (antardaśā) lord drives day-to-day events, so its upāya takes priority; the major-period (mahādaśā) lord sets the backdrop.'
+      : 'Even in a supportive period, honouring the ruling planets keeps their good results flowing. Emphasis follows the sub-period lord.';
+    let cards = remedyMini(sub, 'Antardaśā lord — primary focus');
+    if(maha!==sub) cards += remedyMini(maha, 'Mahādaśā lord — background support');
+    return `<div class="fc-remedy ${harsh?'harsh':''}">
+      <span class="fc-remedy-lbl">◈ Upāya for this period</span>
+      <p class="fc-remedy-intro">${intro}</p>
+      ${cards}
+    </div>`;
+  }
+  function remedyMini(planet, role){
+    const r=REMEDIES[planet];if(!r)return '';
+    const col=GRAHA_INFO[planet].color;
+    return `<div class="fc-remedy-planet">
+      <div class="fc-remedy-phead"><span style="color:${col};font-size:18px">${GRAHA_INFO[planet].glyph}</span>
+        <b style="color:${col}">${planet}</b><span class="fc-remedy-role">${role}</span></div>
+      <div class="fc-remedy-grid">
+        <div><b>Mantra</b> ${r.mantra}</div>
+        <div><b>Day</b> ${r.day}</div>
+        <div><b>Devotion</b> ${r.deity}</div>
+        <div><b>Charity</b> ${r.charity}</div>
+        <div class="fc-remedy-full"><b>Practice</b> ${r.practice}</div>
+      </div>
+    </div>`;
+  }
+  function monthsBetween(a,b){
+    const m=Math.round((b-a)/(1000*3600*24*30.44));
+    if(m>=12){const y=Math.floor(m/12),r=m%12;return y+'y'+(r?' '+r+'m':'');}
+    return m+' month'+(m===1?'':'s');
+  }
+
+  function ordinal(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+  function fmtDate(d){return d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});}
+
+  // ---------- submit ----------
+  document.getElementById('calcBtn').addEventListener('click',()=>{
+    const err=document.getElementById('err');err.style.display='none';
+    const dob=document.getElementById('dob').value;
+    const tob=document.getElementById('tob').value;
+    const lat=parseFloat(document.getElementById('lat').value);
+    const lon=parseFloat(document.getElementById('lon').value);
+    const tzv=parseFloat(document.getElementById('tz').value);
+    const name=document.getElementById('name').value.trim();
+    if(!dob||!tob){err.textContent="Please enter both date and time of birth.";err.style.display='block';return;}
+    if(isNaN(lat)||isNaN(lon)){err.textContent="Please provide latitude and longitude (use “Find coordinates” or enter manually).";err.style.display='block';return;}
+    if(lat<-90||lat>90||lon<-180||lon>180){err.textContent="Latitude must be −90…90 and longitude −180…180.";err.style.display='block';return;}
+    const [y,m,d]=dob.split('-').map(Number);
+    const [hh,mm]=tob.split(':').map(Number);
+    try{
+      const chart=computeChart({year:y,month:m,day:d,hour:hh,minute:mm,tzOffsetHours:tzv,latitude:lat,longitude:lon});
+      render(chart,name);
+    }catch(e){err.textContent="Calculation error: "+e.message;err.style.display='block';}
+  });
+})();
+
+</script>
+</body>
+</html>
