@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0a1f">
 <title>Jyotiṣa · Vedic Birth Chart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,8 +29,8 @@
   --neutral:#c9c2e0;
   --shadow:0 18px 50px rgba(0,0,0,0.55);
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
   font-family:'Spectral',Georgia,serif;
   color:var(--cream);
@@ -35,10 +39,12 @@ body{
     radial-gradient(ellipse 60% 50% at 90% 20%, rgba(176,141,62,0.12), transparent 55%),
     radial-gradient(ellipse 70% 60% at 10% 80%, rgba(60,40,120,0.3), transparent 60%),
     linear-gradient(180deg,#0d0a1f 0%,#0a0817 100%);
-  background-attachment:fixed;
+  background-color:#0a0817;
   min-height:100vh;
+  min-height:-webkit-fill-available;
   line-height:1.6;
   overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
 }
 /* starfield */
 .stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.5}
@@ -64,6 +70,7 @@ h1{font-family:'Marcellus',serif;font-size:clamp(38px,7vw,68px);font-weight:400;
   border-radius:18px;
   padding:34px;
   box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(8px);
   backdrop-filter:blur(8px);
   position:relative;
 }
@@ -77,10 +84,20 @@ input,select{
   font-family:'Spectral',serif;font-size:16px;color:var(--cream);
   background:rgba(13,10,31,0.6);border:1px solid var(--line);border-radius:10px;
   padding:11px 13px;outline:none;transition:.25s;
+  -webkit-appearance:none;appearance:none;
+  width:100%;max-width:100%;
+}
+input[type=date],input[type=time]{min-height:44px}
+select{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d9b46a' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+  padding-right:38px;
+  cursor:pointer;
 }
 input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,106,0.15)}
 input::placeholder{color:#6c6488}
-select option{background:#1b1638}
+select option{background:#1b1638;color:#f3ead4}
 .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .hint{font-size:13px;color:var(--muted);font-style:italic}
 .geo-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
@@ -291,11 +308,11 @@ tr:hover td{background:rgba(217,180,106,0.05)}
       </div>
       <div class="field">
         <label>Latitude</label>
-        <input id="lat" type="number" step="0.0001" placeholder="e.g. 19.0760" value="28.6139">
+        <input id="lat" type="number" inputmode="decimal" step="0.0001" placeholder="e.g. 19.0760" value="28.6139">
       </div>
       <div class="field">
         <label>Longitude</label>
-        <input id="lon" type="number" step="0.0001" placeholder="e.g. 72.8777" value="77.2090">
+        <input id="lon" type="number" inputmode="decimal" step="0.0001" placeholder="e.g. 72.8777" value="77.2090">
         <span class="hint">East = positive, West = negative.</span>
       </div>
     </div>
@@ -1138,7 +1155,7 @@ const UPAYA_INTRO = "Jyotiṣa was not given merely to predict karma, but to do 
       [H*1.72,H*0.5],     //11 right-upper
       [H*1.5,H*0.28]      //12 upper-right
     ];
-    let svg=`<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
+    let svg=`<svg viewBox="0 0 ${S} ${S}" width="100%" style="height:auto;display:block" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
     // outer square + diagonals + inner diamond
     svg+=`<rect x="2" y="2" width="${S-4}" height="${S-4}" class="chart-line"/>`;
     svg+=`<line x1="2" y1="2" x2="${S-2}" y2="${S-2}" class="chart-line"/>`;
@@ -1181,7 +1198,7 @@ const UPAYA_INTRO = "Jyotiṣa was not given merely to predict karma, but to do 
     const asc=chart.ascendant.sign;
     const inSign={};for(let i=0;i<12;i++)inSign[i]=[];
     ORDER.forEach(p=>inSign[chart.planets[p].sign].push(p));
-    let svg=`<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
+    let svg=`<svg viewBox="0 0 ${S} ${S}" width="100%" style="height:auto;display:block" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
     svg+=`<rect x="2" y="2" width="${S-4}" height="${S-4}" class="chart-line"/>`;
     for(let i=1;i<4;i++){
       svg+=`<line x1="${i*cell}" y1="2" x2="${i*cell}" y2="${S-2}" class="chart-line"/>`;
@@ -1214,7 +1231,7 @@ const UPAYA_INTRO = "Jyotiṣa was not given merely to predict karma, but to do 
     const asc=chart.navamsa.ascendant.sign;
     const inSign={};for(let i=0;i<12;i++)inSign[i]=[];
     ORDER.forEach(p=>inSign[chart.navamsa.planets[p].sign].push(p));
-    let svg=`<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
+    let svg=`<svg viewBox="0 0 ${S} ${S}" width="100%" style="height:auto;display:block" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
     svg+=`<rect x="2" y="2" width="${S-4}" height="${S-4}" class="chart-line"/>`;
     for(let i=1;i<4;i++){
       svg+=`<line x1="${i*cell}" y1="2" x2="${i*cell}" y2="${S-2}" class="chart-line"/>`;
